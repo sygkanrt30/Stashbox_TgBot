@@ -2,7 +2,7 @@ package ru.yanin.stashbox.domain
 
 import jakarta.persistence.*
 import org.hibernate.proxy.HibernateProxy
-import java.time.LocalDateTime
+import java.time.Instant
 
 @Entity
 @Table(name = "tg_user")
@@ -14,7 +14,7 @@ class User(
     @Column(name = "language_code", length = 7)
     var languageCode: String,
     @Column(name = "start_use_bot_at")
-    var startUseBotAt: LocalDateTime = LocalDateTime.now(),
+    var startUseBotAt: Instant = Instant.now(),
 ) {
     final override fun equals(other: Any?): Boolean {
         if (this === other) return true

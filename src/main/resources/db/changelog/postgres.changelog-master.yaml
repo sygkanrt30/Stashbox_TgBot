@@ -3,3 +3,7 @@ databaseChangeLog:
       file: db/changelog/changes/001-create-user.sql
   - include:
       file: db/changelog/changes/002-create-section.sql
+  - include:
+      file: db/changelog/changes/003-create-state-table.sql
+  - include:
+      file: db/changelog/changes/004-create-init-state-trigger.sql

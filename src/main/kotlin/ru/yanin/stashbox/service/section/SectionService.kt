@@ -1,4 +1,4 @@
-package ru.yanin.stashbox.service.setion
+package ru.yanin.stashbox.service.section
 
 import kotlin.uuid.Uuid
 

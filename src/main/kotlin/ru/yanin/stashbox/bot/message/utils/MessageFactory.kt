@@ -3,21 +3,37 @@ package ru.yanin.stashbox.bot.message.utils
 import org.springframework.stereotype.Component
 import org.telegram.telegrambots.meta.api.methods.botapimethods.BotApiMethod
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage
+import ru.yanin.stashbox.bot.keyboard.common.CommonKeyboard
 import ru.yanin.stashbox.bot.keyboard.section_managment.SectionManagementKeyboard
 import ru.yanin.stashbox.bot.message.MessageText
 
 @Component
 class MessageFactory(
     private val sectionManagementKeyboard: SectionManagementKeyboard,
+    private val commonKeyboard: CommonKeyboard,
 ) {
     fun createFirstHiMessage(chatId: String): BotApiMethod<*> = getSampleOfMessage(chatId)
         .text(MessageText.HI.value)
         .replyMarkup(sectionManagementKeyboard.getReplyKeyboard())
         .build()
 
+    fun createCancelSuccessMessage(chatId: String): BotApiMethod<*> = getSampleOfMessage(chatId)
+        .text(MessageText.CANCEL_SUCCESS.value)
+        .replyMarkup(sectionManagementKeyboard.getReplyKeyboard())
+        .build()
+
     fun createSelectSectionMessage(chatId: String, userId: Long): BotApiMethod<*> = getSampleOfMessage(chatId)
         .text(MessageText.SELECT_SECTION.value)
         .replyMarkup(sectionManagementKeyboard.getInlineKeyboard(userId))
+        .build()
+
+    fun createDoStartCommandFirstlyMessage(chatId: String): BotApiMethod<*> = getSampleOfMessage(chatId)
+        .text(MessageText.DO_START_FIRST.value)
+        .build()
+
+    fun createEnterTitleMessage(chatId: String): BotApiMethod<*> = getSampleOfMessage(chatId)
+        .text(MessageText.SELECT_SECTION.value)
+        .replyMarkup(commonKeyboard.getCanselReplyKeyboard())
         .build()
 
     private fun getSampleOfMessage(chatId: String): SendMessage.SendMessageBuilder<*, *> = SendMessage.builder()

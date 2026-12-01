@@ -16,6 +16,7 @@ class TelegramUpdateDispatcher(
     }
 
     fun dispatch(update: Update): BotApiMethod<*>? {
+        log.info("Received message with chatId: {}", update.message.chatId)
         for (filter in filters) {
             if (!filter.filter(update)) {
                 return null

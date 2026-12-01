@@ -1,4 +1,4 @@
-package ru.yanin.stashbox.service.setion
+package ru.yanin.stashbox.service.section
 
 import org.springframework.stereotype.Service
 import ru.yanin.stashbox.repository.section.SectionRepository
