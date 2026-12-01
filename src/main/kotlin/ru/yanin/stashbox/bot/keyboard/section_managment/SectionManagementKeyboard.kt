@@ -7,7 +7,8 @@ import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKe
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardRow
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.KeyboardButton
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.KeyboardRow
-import ru.yanin.stashbox.service.setion.SectionService
+import ru.yanin.stashbox.bot.handlers.action.Action
+import ru.yanin.stashbox.service.section.SectionService
 
 @Component
 class SectionManagementKeyboard(
@@ -34,11 +35,11 @@ class SectionManagementKeyboard(
         .keyboard(
             listOf(
                 KeyboardRow().apply {
-                    add(KeyboardButton(SectionsManagementButtons.CREATE.txt))
-                    add(KeyboardButton(SectionsManagementButtons.DElETE.txt))
+                    add(KeyboardButton(Action.CREATE_SECTION.txt))
+                    add(KeyboardButton(Action.DELETE_SECTION.txt))
                 },
                 KeyboardRow().apply {
-                    add(KeyboardButton(SectionsManagementButtons.DELETE_ALL.txt))
+                    add(KeyboardButton(Action.DELETE_ALL_SECTIONS.txt))
                 },
             ),
         ).resizeKeyboard(true)

@@ -1,4 +1,4 @@
-package ru.yanin.stashbox.service.setion
+package ru.yanin.stashbox.service.section
 
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach

@@ -1,4 +1,4 @@
-package ru.yanin.stashbox.bot.command.handlers
+package ru.yanin.stashbox.bot.handlers.command
 
 enum class Command(
     val cmd: String,

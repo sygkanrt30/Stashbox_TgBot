@@ -3,7 +3,7 @@ package ru.yanin.stashbox.bot.routing
 import org.springframework.stereotype.Component
 import org.telegram.telegrambots.meta.api.methods.botapimethods.BotApiMethod
 import org.telegram.telegrambots.meta.api.objects.Update
-import ru.yanin.stashbox.bot.command.handlers.TelegramUpdateHandler
+import ru.yanin.stashbox.bot.handlers.TelegramUpdateHandler
 
 @Component
 class TelegramUpdateRouter(

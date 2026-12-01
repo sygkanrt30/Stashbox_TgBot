@@ -4,7 +4,7 @@ import jakarta.persistence.*
 import org.hibernate.annotations.JdbcTypeCode
 import org.hibernate.proxy.HibernateProxy
 import org.hibernate.type.SqlTypes
-import java.time.LocalDateTime
+import java.time.Instant
 import kotlin.uuid.Uuid
 
 @Entity
@@ -25,7 +25,7 @@ class Section(
     @JoinColumn(name = "user_id", nullable = false)
     var user: User,
     @Column(name = "created_at")
-    var createdAt: LocalDateTime = LocalDateTime.now(),
+    var createdAt: Instant = Instant.now(),
 ) {
     final override fun equals(other: Any?): Boolean {
         if (this === other) return true
