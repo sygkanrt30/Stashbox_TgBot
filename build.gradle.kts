@@ -63,7 +63,11 @@ tasks.test {
     useJUnitPlatform()
 }
 
-tasks.named("check") {
+tasks.named("compileKotlin") {
+    dependsOn("ktlintFormat")
+}
+
+tasks.named("compileTestKotlin") {
     dependsOn("ktlintFormat")
 }
 
