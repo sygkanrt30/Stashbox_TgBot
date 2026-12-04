@@ -9,7 +9,6 @@ import ru.yanin.stashbox.service.state.State
 
 @Repository
 interface StateRepository : JpaRepository<ActionState, Long> {
-
     @Modifying
     @Query("UPDATE ActionState a SET a.currentAction = :state WHERE a.userId = :userId")
     fun updateCurrentState(userId: Long, state: State)

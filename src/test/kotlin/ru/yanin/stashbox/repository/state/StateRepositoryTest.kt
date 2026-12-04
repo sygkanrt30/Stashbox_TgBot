@@ -13,7 +13,6 @@ class StateRepositoryTest(
     @Autowired private val repository: StateRepository,
     @Autowired private val userRepository: UserRepository,
 ) : AbstractDbIntegrationTest() {
-
     @AfterEach
     fun clean() {
         repository.deleteAll()
