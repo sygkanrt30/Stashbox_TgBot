@@ -20,10 +20,7 @@ class CancelActionHandler(
         private val log = LoggerFactory.getLogger(CancelActionHandler::class.java)
     }
 
-    override fun canHandle(update: Update): Boolean =
-        update.hasMessage() &&
-            update.message.hasText() &&
-            update.message.text.trim() == Action.CANCEL.txt
+    override fun canHandle(update: Update): Boolean = update.message.text.trim() == Action.CANCEL.txt
 
     override fun handle(update: Update): BotApiMethod<*>? {
         val message = update.message
