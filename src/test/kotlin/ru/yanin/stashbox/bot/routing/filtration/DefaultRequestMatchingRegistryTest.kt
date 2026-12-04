@@ -1,11 +1,10 @@
 package ru.yanin.stashbox.bot.routing.filtration
 
 import org.assertj.core.api.Assertions.assertThat
-import org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.mockito.Mockito.mock
-import org.mockito.Mockito.`when`
+import org.telegram.telegrambots.meta.api.objects.Update
 import ru.yanin.stashbox.bot.routing.filtration.filters.Filter
 import ru.yanin.stashbox.error.FiltersArrayIsEmptyError
 import ru.yanin.stashbox.error.PathAlreadyInRegistryError
@@ -22,42 +21,44 @@ class DefaultRequestMatchingRegistryTest {
     fun `should add record with excluded filters for path`() {
         val path1 = "/start"
         val path2 = "/path"
-        val firstFilter = getFilter("Filter1")
-        val secondFilter = getFilter("Filter2")
-        val thirdFilter = getFilter("Filter3")
 
-        val result = subject.excludeFiltersFor(path1, firstFilter, secondFilter, thirdFilter)
-            .excludeFiltersFor(path2, firstFilter, secondFilter)
+        val result = subject.excludeFiltersFor(path1, FirstFilter::class, SecondFilter::class, ThirdFilter::class)
+            .excludeFiltersFor(path2, FirstFilter::class, SecondFilter::class)
 
         assertThat(result::class.java).isSameAs(DefaultRequestMatchingRegistry::class.java)
-        assertThat(result.getFilterNames(path1))
-            .isEqualTo(listOf(firstFilter.getFilterName(), secondFilter.getFilterName(), thirdFilter.getFilterName()))
-        assertThat(result.getFilterNames(path2))
-            .isEqualTo(listOf(firstFilter.getFilterName(), secondFilter.getFilterName()))
+        assertThat(result.getExcludedFilters(path1))
+            .containsExactlyInAnyOrder(FirstFilter::class, SecondFilter::class, ThirdFilter::class)
+        assertThat(result.getExcludedFilters(path2))
+            .containsExactlyInAnyOrder(FirstFilter::class, SecondFilter::class)
     }
 
     @Test
     fun `should fail when add exclusion for same path`() {
         val path = "/start"
-        val firstFilter = getFilter("Filter1")
-        val secondFilter = getFilter("Filter2")
-        val thirdFilter = getFilter("Filter3")
 
-        val result = subject.excludeFiltersFor(path, firstFilter)
+        val result = subject.excludeFiltersFor(path, FirstFilter::class)
 
         assertThatThrownBy {
-            result.excludeFiltersFor(path, secondFilter, thirdFilter)
+            result.excludeFiltersFor(path, SecondFilter::class, ThirdFilter::class)
         }
             .isInstanceOf(PathAlreadyInRegistryError::class.java)
             .hasMessageContaining(path)
     }
 
     @Test
-    fun `should fail when filters were not passed`() {
-        val path = "/start"
+    fun `should fail when add exclusion for same path in different case`() {
+        val result = subject.excludeFiltersFor("/start", FirstFilter::class)
 
         assertThatThrownBy {
-            subject.excludeFiltersFor(path)
+            result.excludeFiltersFor("/START", SecondFilter::class)
+        }
+            .isInstanceOf(PathAlreadyInRegistryError::class.java)
+    }
+
+    @Test
+    fun `should fail when filters were not passed`() {
+        assertThatThrownBy {
+            subject.excludeFiltersFor("/start")
         }
             .isInstanceOf(FiltersArrayIsEmptyError::class.java)
     }
@@ -65,23 +66,48 @@ class DefaultRequestMatchingRegistryTest {
     @Test
     fun `should add record with distinct excluded filters for path`() {
         val path = "/start"
-        val firstFilter = getFilter("Filter1")
-        val secondFilter = getFilter("Filter2")
 
-        val result = subject.excludeFiltersFor(path, firstFilter, secondFilter, firstFilter)
+        val result = subject.excludeFiltersFor(path, FirstFilter::class, SecondFilter::class, FirstFilter::class)
 
-        assertThat(result::class.java).isSameAs(DefaultRequestMatchingRegistry::class.java)
-        assertThat(result.getFilterNames(path))
-            .isEqualTo(listOf(firstFilter.getFilterName(), secondFilter.getFilterName()))
+        assertThat(result.getExcludedFilters(path))
+            .containsExactlyInAnyOrder(FirstFilter::class, SecondFilter::class)
     }
 
     @Test
-    fun `should empty list if path dont exist in registry`() {
-        assertThat(subject.getFilterNames("path")).isEmpty()
+    fun `should return empty set if path doesn't exist in registry`() {
+        assertThat(subject.getExcludedFilters("path")).isEmpty()
     }
 
-    private fun getFilter(name: String): Filter =
-        mock(Filter::class.java).also { filter ->
-            `when`(filter.getFilterName()).thenReturn(name)
-        }
+    @Test
+    fun `should find excluded filters ignoring case`() {
+        subject.excludeFiltersFor("/start", FirstFilter::class)
+
+        assertThat(subject.getExcludedFilters("/START")).containsExactly(FirstFilter::class)
+    }
+
+    @Test
+    fun `should check whether filter is excluded for path`() {
+        subject.excludeFiltersFor("/start", FirstFilter::class)
+
+        assertThat(subject.isExcluded("/start", FirstFilter::class)).isTrue()
+        assertThat(subject.isExcluded("/start", SecondFilter::class)).isFalse()
+    }
+
+    private class FirstFilter : Filter {
+        override fun filter(update: Update): Boolean = true
+
+        override fun getFilterName(): String = javaClass.simpleName
+    }
+
+    private class SecondFilter : Filter {
+        override fun filter(update: Update): Boolean = true
+
+        override fun getFilterName(): String = javaClass.simpleName
+    }
+
+    private class ThirdFilter : Filter {
+        override fun filter(update: Update): Boolean = true
+
+        override fun getFilterName(): String = javaClass.simpleName
+    }
 }

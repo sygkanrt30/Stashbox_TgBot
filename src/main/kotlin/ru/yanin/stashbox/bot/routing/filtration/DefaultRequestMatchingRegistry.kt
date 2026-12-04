@@ -4,38 +4,39 @@ import org.slf4j.LoggerFactory
 import ru.yanin.stashbox.bot.routing.filtration.filters.Filter
 import ru.yanin.stashbox.error.FiltersArrayIsEmptyError
 import ru.yanin.stashbox.error.PathAlreadyInRegistryError
+import kotlin.reflect.KClass
 
 class DefaultRequestMatchingRegistry : RequestMatchingRegistry {
-    private val registryExcludedFilters: MutableMap<String, List<String>> = HashMap()
+    private val registryExcludedFilters: MutableMap<String, Set<KClass<out Filter>>> = HashMap()
 
     companion object {
         private val log = LoggerFactory.getLogger(DefaultRequestMatchingRegistry::class.java)
     }
 
-    override fun excludeFiltersFor(path: String, vararg filters: Filter): DefaultRequestMatchingRegistry {
-        val isPathAlreadyInRegistry = registryExcludedFilters.keys
-            .any { key -> key.equals(path, ignoreCase = true) }
+    override fun excludeFiltersFor(
+        path: String,
+        vararg filterClasses: KClass<out Filter>,
+    ): RequestMatchingRegistry {
+        if (filterClasses.isEmpty()) {
+            throw FiltersArrayIsEmptyError("Excluded filters for $path are empty")
+        }
 
-        if (isPathAlreadyInRegistry) {
+        val normalizedPath = normalize(path)
+        if (registryExcludedFilters.containsKey(normalizedPath)) {
             throw PathAlreadyInRegistryError("$path already registered")
         }
 
-        if (filters.isEmpty()) {
-            throw FiltersArrayIsEmptyError()
-        }
+        val uniqueFilterClasses = filterClasses.toSet()
+        logIfDuplicateExisted(filterClasses.size, uniqueFilterClasses.size)
 
-        val uniqueFilerNames: MutableList<String> =
-            filters.map { it.getFilterName() }
-                .distinct()
-                .toMutableList()
-
-        logIfDuplicateExisted(filters.size, uniqueFilerNames.size)
-
-        registryExcludedFilters[path] = uniqueFilerNames
+        registryExcludedFilters[normalizedPath] = uniqueFilterClasses
         return this
     }
 
-    override fun getFilterNames(path: String): List<String> = registryExcludedFilters[path].orEmpty()
+    override fun getExcludedFilters(path: String): Set<KClass<out Filter>> =
+        registryExcludedFilters[normalize(path)].orEmpty()
+
+    private fun normalize(path: String): String = path.trim().lowercase()
 
     private fun logIfDuplicateExisted(argLen: Int, transformedListLen: Int) {
         if (log.isDebugEnabled && transformedListLen != argLen) {
