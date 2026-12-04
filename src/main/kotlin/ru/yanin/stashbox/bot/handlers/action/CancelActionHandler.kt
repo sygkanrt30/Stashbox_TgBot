@@ -36,7 +36,7 @@ class CancelActionHandler(
             log.debug("Invoke cancellation on IDLE state")
             stateService.reset(userId)
         }
-        //todo add new logic if user was in search step
+        // todo add new logic if user was in search step
         telegramClient.execute(messageFactory.createCancelSuccessMessage(chatId))
         telegramClient.execute(messageFactory.createSelectSectionMessage(chatId, userId))
         return null

@@ -13,7 +13,6 @@ import kotlin.test.assertTrue
 class UserRepositoryTest(
     @Autowired private val repository: UserRepository,
 ) : AbstractDbIntegrationTest() {
-
     @AfterEach
     fun clean() {
         repository.deleteAll()

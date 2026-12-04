@@ -4,7 +4,7 @@ import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 import org.telegram.telegrambots.meta.api.methods.botapimethods.BotApiMethod
 import org.telegram.telegrambots.meta.api.objects.Update
-import ru.yanin.stashbox.bot.filters.Filter
+import ru.yanin.stashbox.bot.routing.filtration.filters.Filter
 
 @Component
 class TelegramUpdateDispatcher(

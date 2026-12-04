@@ -13,7 +13,7 @@ import org.mockito.Mockito.`when`
 import org.telegram.telegrambots.meta.api.methods.botapimethods.BotApiMethod
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage
 import org.telegram.telegrambots.meta.api.objects.Update
-import ru.yanin.stashbox.bot.filters.Filter
+import ru.yanin.stashbox.bot.routing.filtration.filters.Filter
 
 class TelegramUpdateDispatcherTest {
     private lateinit var router: TelegramUpdateRouter

@@ -8,7 +8,6 @@ import ru.yanin.stashbox.bot.handlers.action.Action
 
 @Component
 class CommonKeyboard {
-
     fun getCanselReplyKeyboard(): ReplyKeyboardMarkup = ReplyKeyboardMarkup.builder()
         .keyboard(
             listOf(

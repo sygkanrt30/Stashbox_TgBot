@@ -1,11 +1,14 @@
-package ru.yanin.stashbox.bot.filters
+package ru.yanin.stashbox.bot.routing.filtration.filters
 
 import org.slf4j.LoggerFactory
+import org.springframework.core.Ordered
 import org.springframework.stereotype.Component
 import org.telegram.telegrambots.meta.api.objects.Update
 
 @Component
-class IsBotFilter : Filter {
+class IsBotFilter :
+    Filter,
+    Ordered {
     companion object {
         private val log = LoggerFactory.getLogger(IsBotFilter::class.java)
     }
@@ -18,4 +21,8 @@ class IsBotFilter : Filter {
         }
         return true
     }
+
+    override fun getFilterName(): String = IsBotFilter::class.java.simpleName
+
+    override fun getOrder(): Int = Ordered.HIGHEST_PRECEDENCE
 }
