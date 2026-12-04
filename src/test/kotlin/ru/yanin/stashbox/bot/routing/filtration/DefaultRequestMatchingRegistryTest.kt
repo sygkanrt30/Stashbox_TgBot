@@ -3,12 +3,14 @@ package ru.yanin.stashbox.bot.routing.filtration
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.telegram.telegrambots.meta.api.objects.Update
 import ru.yanin.stashbox.bot.routing.filtration.filters.Filter
 import ru.yanin.stashbox.error.FiltersArrayIsEmptyError
 import ru.yanin.stashbox.error.PathAlreadyInRegistryError
 
+@Tag("unit")
 class DefaultRequestMatchingRegistryTest {
     private lateinit var subject: DefaultRequestMatchingRegistry
 

@@ -2,12 +2,14 @@ package ru.yanin.stashbox.service.section
 
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.mockito.Mockito.*
 import ru.yanin.stashbox.domain.Section
 import ru.yanin.stashbox.domain.User
 import ru.yanin.stashbox.repository.section.SectionRepository
 
+@Tag("unit")
 class SectionServiceImplTest {
     private lateinit var sectionRepository: SectionRepository
     private lateinit var sectionService: SectionServiceImpl

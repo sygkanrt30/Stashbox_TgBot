@@ -2,6 +2,7 @@ package ru.yanin.stashbox.repository.state
 
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Tag
 import org.springframework.beans.factory.annotation.Autowired
 import ru.yanin.stashbox.domain.User
 import ru.yanin.stashbox.repository.AbstractDbIntegrationTest
@@ -9,6 +10,7 @@ import ru.yanin.stashbox.repository.user.UserRepository
 import ru.yanin.stashbox.service.state.State
 import kotlin.test.Test
 
+@Tag("integration")
 class StateRepositoryTest(
     @Autowired private val repository: StateRepository,
     @Autowired private val userRepository: UserRepository,

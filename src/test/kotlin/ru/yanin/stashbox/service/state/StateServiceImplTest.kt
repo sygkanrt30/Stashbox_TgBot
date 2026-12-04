@@ -3,6 +3,7 @@ package ru.yanin.stashbox.service.state
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.verify
@@ -12,6 +13,7 @@ import ru.yanin.stashbox.domain.ActionState
 import ru.yanin.stashbox.repository.state.StateRepository
 import java.util.Optional
 
+@Tag("unit")
 class StateServiceImplTest {
     private lateinit var stateRepository: StateRepository
     private lateinit var stateService: StateServiceImpl

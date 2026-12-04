@@ -2,6 +2,7 @@ package ru.yanin.stashbox.bot.routing
 
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.inOrder
@@ -22,6 +23,7 @@ import ru.yanin.stashbox.bot.routing.filtration.DefaultRequestMatchingRegistry
 import ru.yanin.stashbox.bot.routing.filtration.FilterChain
 import ru.yanin.stashbox.bot.routing.filtration.filters.Filter
 
+@Tag("unit")
 class TelegramUpdateDispatcherTest {
     private lateinit var router: TelegramUpdateRouter
     private lateinit var filterChain: FilterChain

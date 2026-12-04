@@ -2,6 +2,7 @@ package ru.yanin.stashbox.bot.routing.filtration.filters
 
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.verify
@@ -17,6 +18,7 @@ import org.telegram.telegrambots.meta.generics.TelegramClient
 import ru.yanin.stashbox.bot.message.utils.MessageFactory
 import ru.yanin.stashbox.service.user.UserService
 
+@Tag("unit")
 class UserDatabaseExistenceFilterTest {
     private lateinit var userService: UserService
     private lateinit var messageFactory: MessageFactory

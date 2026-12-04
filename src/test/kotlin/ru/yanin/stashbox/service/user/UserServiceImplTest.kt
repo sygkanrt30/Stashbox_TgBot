@@ -2,6 +2,7 @@ package ru.yanin.stashbox.service.user
 
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.mockito.ArgumentMatchers.anyLong
 import org.mockito.ArgumentMatchers.anyString
@@ -14,6 +15,7 @@ import ru.yanin.stashbox.repository.user.UserRepository
 import java.util.Optional
 import org.telegram.telegrambots.meta.api.objects.User as TelegramUser
 
+@Tag("unit")
 class UserServiceImplTest {
     private lateinit var userRepository: UserRepository
     private lateinit var userService: UserServiceImpl

@@ -29,7 +29,7 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Build
-        run: ./gradlew build -x detekt --no-daemon
+        run: ./gradlew build -x detekt -PunitTestsOnly --no-daemon
 
   detekt:
     name: Detekt

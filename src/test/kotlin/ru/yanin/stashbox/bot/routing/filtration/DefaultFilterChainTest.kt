@@ -2,10 +2,12 @@ package ru.yanin.stashbox.bot.routing.filtration
 
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.telegram.telegrambots.meta.api.objects.Update
 import ru.yanin.stashbox.bot.routing.filtration.filters.Filter
 
+@Tag("unit")
 class DefaultFilterChainTest {
     private val firstFilter = FirstFilter()
     private val secondFilter = SecondFilter()

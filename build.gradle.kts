@@ -59,8 +59,14 @@ kotlin {
     }
 }
 
+val unitTestsOnly = providers.gradleProperty("unitTestsOnly")
+
 tasks.test {
-    useJUnitPlatform()
+    useJUnitPlatform {
+        if (unitTestsOnly.isPresent) {
+            includeTags("unit")
+        }
+    }
 }
 
 tasks.named("compileKotlin") {

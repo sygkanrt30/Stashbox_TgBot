@@ -3,6 +3,7 @@ package ru.yanin.stashbox.bot.handlers.action
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Tag
 import org.mockito.Mockito.*
 import org.telegram.telegrambots.meta.api.methods.botapimethods.BotApiMethod
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage
@@ -18,6 +19,7 @@ import ru.yanin.stashbox.service.state.StateService
 import java.util.*
 import kotlin.test.Test
 
+@Tag("unit")
 class CreateSectionActionHandlerTest {
     private lateinit var stateService: StateService
     private lateinit var messageFactory: MessageFactory
