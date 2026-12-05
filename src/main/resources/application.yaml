@@ -33,6 +33,11 @@ telegram:
   webhookBaseUrl: ${TELEGRAM_WEBHOOK_BASE_URL}
   webhookPath: ${TELEGRAM_WEBHOOK_PATH}
 
+validation:
+  title:
+    lenght:
+      max: 30
+
 logging:
   level:
     root: info

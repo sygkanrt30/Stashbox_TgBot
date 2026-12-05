@@ -31,8 +31,14 @@ class MessageFactory(
         .text(MessageText.DO_START_FIRST.value)
         .build()
 
+    fun createMessageWithSectionManagementKeyboard(chatId: String, text: MessageText): BotApiMethod<*> =
+        getSampleOfMessage(chatId)
+            .text(text.value)
+            .replyMarkup(sectionManagementKeyboard.getReplyKeyboard())
+            .build()
+
     fun createEnterTitleMessage(chatId: String): BotApiMethod<*> = getSampleOfMessage(chatId)
-        .text(MessageText.SELECT_SECTION.value)
+        .text(MessageText.ENTER_SECTION_NAME.value)
         .replyMarkup(commonKeyboard.getCanselReplyKeyboard())
         .build()
 

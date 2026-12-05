@@ -8,4 +8,8 @@ enum class MessageText(
     DO_START_FIRST("To start use bot correctly - you have to enter '/start' command"),
     ENTER_SECTION_NAME("Enter section name"),
     CANCEL_SUCCESS("The action has been cancelled"),
+    SECTION_CREATED("The section has been created"),
+
+    SORRY("Sorry something went wrong"),
+    SECTION_WITH_NAME_ALREADY_EXISTS("The section with this name already exists"),
 }

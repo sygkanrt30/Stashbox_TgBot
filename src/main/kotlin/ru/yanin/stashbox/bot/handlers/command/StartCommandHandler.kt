@@ -15,7 +15,9 @@ class StartCommandHandler(
     private val messageFactory: MessageFactory,
 ) : TelegramUpdateHandler {
     override fun canHandle(update: Update): Boolean =
-        update.message.text.substringBefore(' ').trim() == Command.START.cmd
+        update.hasMessage() &&
+            update.message.hasText() &&
+            update.message.text.substringBefore(' ').trim() == Command.START.cmd
 
     override fun handle(update: Update): BotApiMethod<*>? {
         val message = update.message
