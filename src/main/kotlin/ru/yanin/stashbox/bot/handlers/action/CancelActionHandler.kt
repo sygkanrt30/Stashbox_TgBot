@@ -20,7 +20,10 @@ class CancelActionHandler(
         private val log = LoggerFactory.getLogger(CancelActionHandler::class.java)
     }
 
-    override fun canHandle(update: Update): Boolean = update.message.text.trim() == Action.CANCEL.txt
+    override fun canHandle(update: Update): Boolean =
+        update.hasMessage() &&
+            update.message.hasText() &&
+            update.message.text.trim() == Action.CANCEL.txt
 
     override fun handle(update: Update): BotApiMethod<*>? {
         val message = update.message
@@ -33,7 +36,7 @@ class CancelActionHandler(
             log.debug("Invoke cancellation on IDLE state")
             stateService.reset(userId)
         }
-        // todo add new logic if user was in search step
+        // todo №1 add new logic if user was in search step
         telegramClient.execute(messageFactory.createCancelSuccessMessage(chatId))
         telegramClient.execute(messageFactory.createSelectSectionMessage(chatId, userId))
         return null

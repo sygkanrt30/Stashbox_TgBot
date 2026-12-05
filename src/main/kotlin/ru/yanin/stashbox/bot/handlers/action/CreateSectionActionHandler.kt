@@ -13,7 +13,10 @@ class CreateSectionActionHandler(
     private val stateService: StateService,
     private val messageFactory: MessageFactory,
 ) : TelegramUpdateHandler {
-    override fun canHandle(update: Update): Boolean = update.message.text.trim() == Action.CREATE_SECTION.txt
+    override fun canHandle(update: Update): Boolean =
+        update.hasMessage() &&
+            update.message.hasText() &&
+            update.message.text.trim() == Action.CREATE_SECTION.txt
 
     override fun handle(update: Update): BotApiMethod<*>? {
         val message = update.message

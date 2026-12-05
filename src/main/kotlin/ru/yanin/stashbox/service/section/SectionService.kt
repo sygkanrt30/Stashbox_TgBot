@@ -1,7 +1,9 @@
 package ru.yanin.stashbox.service.section
 
-import kotlin.uuid.Uuid
+import java.util.*
 
 interface SectionService {
-    fun loadAllSectionsByUserId(userId: Long): Map<String, Uuid>
+    fun loadAllSectionsByUserId(userId: Long): Map<String, UUID>
+
+    fun createSection(userId: Long, title: String)
 }

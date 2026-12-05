@@ -5,7 +5,7 @@ import org.hibernate.annotations.JdbcTypeCode
 import org.hibernate.proxy.HibernateProxy
 import org.hibernate.type.SqlTypes
 import java.time.Instant
-import kotlin.uuid.Uuid
+import java.util.*
 
 @Entity
 @Table(
@@ -18,7 +18,7 @@ class Section(
     @Id
     @Column(name = "id", nullable = false, length = 64)
     @JdbcTypeCode(SqlTypes.VARCHAR)
-    var id: Uuid = Uuid.random(),
+    var id: UUID = UUID.randomUUID(),
     @Column(name = "title", nullable = false, length = 25)
     var title: String,
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
