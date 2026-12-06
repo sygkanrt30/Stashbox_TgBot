@@ -6,4 +6,6 @@ interface SectionService {
     fun loadAllSectionsByUserId(userId: Long): Map<String, UUID>
 
     fun createSection(userId: Long, title: String)
+
+    fun deleteSection(userId: Long, title: String): Boolean
 }
