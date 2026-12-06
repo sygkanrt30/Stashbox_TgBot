@@ -5,4 +5,5 @@ enum class State(
 ) {
     IDLE(false),
     CREATE_SECTION(true),
+    DELETE_SECTION(true),
 }

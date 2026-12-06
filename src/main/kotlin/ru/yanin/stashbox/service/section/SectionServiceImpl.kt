@@ -33,4 +33,10 @@ class SectionServiceImpl(
             throw SectionNameMustBeUniqueForUserException("Section with name $title already exists", e)
         }
     }
+
+    @Transactional
+    override fun deleteSection(userId: Long, title: String): Boolean {
+        val rowAffected = sectionRepository.deleteSectionByTitleAndUserId(title, userId)
+        return rowAffected > 0
+    }
 }
