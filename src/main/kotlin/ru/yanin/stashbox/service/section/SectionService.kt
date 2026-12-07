@@ -8,4 +8,6 @@ interface SectionService {
     fun createSection(userId: Long, title: String)
 
     fun deleteSection(userId: Long, title: String): Boolean
+
+    fun deleteAllSections(userId: Long)
 }

@@ -35,8 +35,16 @@ class SectionServiceImpl(
     }
 
     @Transactional
+    // todo truncate all content in section before delete section
     override fun deleteSection(userId: Long, title: String): Boolean {
         val rowAffected = sectionRepository.deleteSectionByTitleAndUserId(title, userId)
         return rowAffected > 0
+    }
+
+    @Transactional
+    // todo truncate all content in section before delete section
+    override fun deleteAllSections(userId: Long) {
+        sectionRepository.deleteAllByUserId(userId)
+        log.debug("Deleted all sections for user $userId")
     }
 }

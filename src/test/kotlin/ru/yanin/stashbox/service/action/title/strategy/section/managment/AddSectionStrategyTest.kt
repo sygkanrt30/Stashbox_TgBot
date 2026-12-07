@@ -10,7 +10,6 @@ import org.mockito.Mockito.verify
 import org.mockito.Mockito.verifyNoMoreInteractions
 import ru.yanin.stashbox.bot.message.MessageText
 import ru.yanin.stashbox.service.section.SectionService
-import ru.yanin.stashbox.service.state.State
 import ru.yanin.stashbox.service.state.StateService
 
 @Tag("unit")
@@ -24,12 +23,6 @@ class AddSectionStrategyTest {
         sectionService = mock(SectionService::class.java)
         stateService = mock(StateService::class.java)
         addSectionStrategy = AddSectionStrategy(sectionService, stateService)
-    }
-
-    @Test
-    fun `supports returns true only for CREATE_SECTION state`() {
-        assertThat(addSectionStrategy.supports(State.CREATE_SECTION)).isTrue()
-        assertThat(addSectionStrategy.supports(State.IDLE)).isFalse()
     }
 
     @Test

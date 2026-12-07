@@ -19,13 +19,13 @@ class DeleteSectionStrategy(
 
     override fun supports(state: State): Boolean = state == State.DELETE_SECTION
 
-    override fun handle(title: String, userId: Long): MessageText {
+    override fun handle(text: String, userId: Long): MessageText {
         try {
-            val isDeleted = sectionService.deleteSection(userId, title)
+            val isDeleted = sectionService.deleteSection(userId, text)
             if (isDeleted) {
                 return MessageText.SECTION_DELETED
             }
-            log.debug("User with id=$userId has no section titled \"$title\"")
+            log.debug("User with id=$userId has no section titled \"$text\"")
             return MessageText.NO_SECTION_WITH_THIS_NAME
         } catch (e: Exception) {
             log.error("Error during section deletion", e)
