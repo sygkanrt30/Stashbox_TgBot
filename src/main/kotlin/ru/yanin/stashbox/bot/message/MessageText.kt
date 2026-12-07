@@ -7,11 +7,14 @@ enum class MessageText(
     SELECT_SECTION("Select a section"),
     DO_START_FIRST("To start use bot correctly - you have to enter '/start' command"),
     ENTER_SECTION_NAME("Enter section name"),
+    ENTER_YES_IF_SURE("Enter \"yes\" if you are sure you want to clear the storage"),
     CANCEL_SUCCESS("The action has been cancelled"),
     SECTION_CREATED("The section has been created"),
     SECTION_DELETED("The section has been deleted"),
+    ALL_SECTIONS_DELETED("All section have been deleted"),
 
     SORRY("Sorry something went wrong"),
+    CANCEL("The action has been cancelled"),
     SECTION_WITH_NAME_ALREADY_EXISTS("The section with this name already exists"),
     NO_SECTION_WITH_THIS_NAME("There is no such section"),
 }

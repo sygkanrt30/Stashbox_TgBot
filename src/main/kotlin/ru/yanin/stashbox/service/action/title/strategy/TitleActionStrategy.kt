@@ -6,5 +6,5 @@ import ru.yanin.stashbox.service.state.State
 interface TitleActionStrategy {
     fun supports(state: State): Boolean
 
-    fun handle(title: String, userId: Long): MessageText
+    fun handle(text: String, userId: Long): MessageText
 }

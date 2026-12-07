@@ -20,12 +20,12 @@ class AddSectionStrategy(
 
     override fun supports(state: State): Boolean = state == State.CREATE_SECTION
 
-    override fun handle(title: String, userId: Long): MessageText {
+    override fun handle(text: String, userId: Long): MessageText {
         try {
-            sectionService.createSection(userId, title)
+            sectionService.createSection(userId, text)
             return MessageText.SECTION_CREATED
         } catch (e: SectionNameMustBeUniqueForUserException) {
-            log.error("Section with name '{}' already exists for user {}", title, userId, e)
+            log.error("Section with name '{}' already exists for user {}", text, userId, e)
             return MessageText.SECTION_WITH_NAME_ALREADY_EXISTS
         } catch (e: Exception) {
             log.error("Error during section creation", e)

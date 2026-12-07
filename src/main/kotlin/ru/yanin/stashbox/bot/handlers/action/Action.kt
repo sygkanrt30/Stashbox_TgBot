@@ -9,5 +9,5 @@ enum class Action(
     DELETE_SECTION("Delete section"),
 
     // common
-    CANCEL("Cancellation of the action"),
+    CANCEL("Cancel"),
 }

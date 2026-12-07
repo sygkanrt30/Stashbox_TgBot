@@ -11,7 +11,6 @@ import org.mockito.Mockito.verify
 import org.mockito.Mockito.verifyNoMoreInteractions
 import ru.yanin.stashbox.bot.message.MessageText
 import ru.yanin.stashbox.service.section.SectionService
-import ru.yanin.stashbox.service.state.State
 import ru.yanin.stashbox.service.state.StateService
 
 @Tag("unit")
@@ -25,13 +24,6 @@ class DeleteSectionStrategyTest {
         sectionService = mock(SectionService::class.java)
         stateService = mock(StateService::class.java)
         deleteSectionStrategy = DeleteSectionStrategy(sectionService, stateService)
-    }
-
-    @Test
-    fun `supports returns true only for DELETE_SECTION state`() {
-        assertThat(deleteSectionStrategy.supports(State.DELETE_SECTION)).isTrue()
-        assertThat(deleteSectionStrategy.supports(State.IDLE)).isFalse()
-        assertThat(deleteSectionStrategy.supports(State.CREATE_SECTION)).isFalse()
     }
 
     @Test

@@ -42,6 +42,11 @@ class MessageFactory(
         .replyMarkup(commonKeyboard.getCanselReplyKeyboard())
         .build()
 
+    fun createYesOrCanselMessage(chatId: String): BotApiMethod<*> = getSampleOfMessage(chatId)
+        .text(MessageText.ENTER_YES_IF_SURE.value)
+        .replyMarkup(commonKeyboard.getYesOrCanselReplyKeyboard())
+        .build()
+
     private fun getSampleOfMessage(chatId: String): SendMessage.SendMessageBuilder<*, *> = SendMessage.builder()
         .chatId(chatId)
 }

@@ -38,6 +38,10 @@ validation:
     lenght:
       max: 30
 
+request:
+  mapping:
+    confirmation: 'yes'
+
 logging:
   level:
     root: info

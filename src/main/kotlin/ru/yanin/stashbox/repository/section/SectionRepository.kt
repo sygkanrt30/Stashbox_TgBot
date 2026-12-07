@@ -16,4 +16,9 @@ interface SectionRepository : JpaRepository<Section, Uuid> {
         @Param("title") title: String,
         @Param("user_id") userId: Long,
     ): Int
+
+    @Modifying
+    fun deleteAllByUserId(
+        @Param("user_id") userId: Long,
+    )
 }
