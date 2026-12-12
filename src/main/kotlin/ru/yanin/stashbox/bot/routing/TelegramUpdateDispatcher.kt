@@ -16,7 +16,8 @@ class TelegramUpdateDispatcher(
     }
 
     fun dispatch(update: Update): BotApiMethod<*>? {
-        log.info("Received message with chatId: {}", update.message.chatId.toString())
+        val chatId = update.message?.chatId ?: update.callbackQuery?.message?.chatId
+        log.info("Received update with chatId: {}", chatId?.toString() ?: "unknown")
 
         for (filter in filterChain.getFiltersFor(resolvePath(update))) {
             if (!filter.filter(update)) {

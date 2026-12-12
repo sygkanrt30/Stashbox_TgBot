@@ -7,3 +7,7 @@ databaseChangeLog:
       file: db/changelog/changes/003-create-state-table.sql
   - include:
       file: db/changelog/changes/004-create-init-state-trigger.sql
+  - include:
+      file: db/changelog/changes/005-create-current-section-table.sql
+  - include:
+      file: db/changelog/changes/006-create-init-current-section-state-trigger.sql

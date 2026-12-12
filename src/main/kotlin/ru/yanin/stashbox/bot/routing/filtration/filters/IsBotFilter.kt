@@ -14,7 +14,7 @@ class IsBotFilter :
     }
 
     override fun filter(update: Update): Boolean {
-        val user = update.message.from
+        val user = update.message?.from ?: update.callbackQuery?.from ?: return false
         if (user.isBot) {
             log.debug("Ignoring bot {}/{}", user.id, user.userName)
             return false

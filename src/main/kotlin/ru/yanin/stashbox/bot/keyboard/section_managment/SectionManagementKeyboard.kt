@@ -19,7 +19,7 @@ class SectionManagementKeyboard(
             InlineKeyboardRow().apply {
                 add(
                     InlineKeyboardButton.builder()
-                        .text(key)
+                        .text("📂 $key")
                         .callbackData("section:$value")
                         .build(),
                 )

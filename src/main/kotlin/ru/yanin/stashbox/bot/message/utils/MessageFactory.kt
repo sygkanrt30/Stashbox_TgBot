@@ -4,12 +4,14 @@ import org.springframework.stereotype.Component
 import org.telegram.telegrambots.meta.api.methods.botapimethods.BotApiMethod
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage
 import ru.yanin.stashbox.bot.keyboard.common.CommonKeyboard
+import ru.yanin.stashbox.bot.keyboard.current_section.CurrentSectionKeyboard
 import ru.yanin.stashbox.bot.keyboard.section_managment.SectionManagementKeyboard
 import ru.yanin.stashbox.bot.message.MessageText
 
 @Component
 class MessageFactory(
     private val sectionManagementKeyboard: SectionManagementKeyboard,
+    private val currentSectionKeyboard: CurrentSectionKeyboard,
     private val commonKeyboard: CommonKeyboard,
 ) {
     fun createFirstHiMessage(chatId: String): BotApiMethod<*> = getSampleOfMessage(chatId)
@@ -45,6 +47,11 @@ class MessageFactory(
     fun createYesOrCanselMessage(chatId: String): BotApiMethod<*> = getSampleOfMessage(chatId)
         .text(MessageText.ENTER_YES_IF_SURE.value)
         .replyMarkup(commonKeyboard.getYesOrCanselReplyKeyboard())
+        .build()
+
+    fun createChosenSectionMessage(chatId: String, sectionName: String): BotApiMethod<*> = getSampleOfMessage(chatId)
+        .text(MessageText.CHOSEN_SECTION.value.replace("**", sectionName))
+        .replyMarkup(currentSectionKeyboard.getReplyKeyboard())
         .build()
 
     private fun getSampleOfMessage(chatId: String): SendMessage.SendMessageBuilder<*, *> = SendMessage.builder()
