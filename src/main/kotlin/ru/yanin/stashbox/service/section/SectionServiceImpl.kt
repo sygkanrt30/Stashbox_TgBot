@@ -22,6 +22,10 @@ class SectionServiceImpl(
     override fun loadAllSectionsByUserId(userId: Long): Map<String, UUID> = sectionRepository.findAllByUserId(userId)
         .associate { section -> section.title to section.id }
 
+    override fun findByIdAndUserId(sectionId: UUID, userId: Long): Section? = sectionRepository.findById(sectionId)
+        .orElse(null)
+        ?.takeIf { it.user.id == userId }
+
     @Transactional
     override fun createSection(userId: Long, title: String) {
         try {

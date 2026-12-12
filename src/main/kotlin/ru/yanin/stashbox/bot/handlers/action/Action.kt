@@ -4,10 +4,17 @@ enum class Action(
     val txt: String,
 ) {
     // section
-    CREATE_SECTION("Create section"),
-    DELETE_ALL_SECTIONS("Clear storage"),
-    DELETE_SECTION("Delete section"),
+    CREATE_SECTION("➕ Create section"),
+    DELETE_ALL_SECTIONS("🧹 Delete all sections"),
+    DELETE_SECTION("🗑 Delete section"),
+
+    // current section
+    ADD_INFORMATION("➕ Add information"),
+    SEARCH_INFORMATION("🔎 Search by name"),
+    DELETE_INFORMATION("🗑 Delete information"),
+    GET_ALL_INFORMATION("📚 Get all information"),
+    EXIT_SECTION("↩️ Exit section"),
 
     // common
-    CANCEL("Cancel"),
+    CANCEL("❌ Cancel"),
 }

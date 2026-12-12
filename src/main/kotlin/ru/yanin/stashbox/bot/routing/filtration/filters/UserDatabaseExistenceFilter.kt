@@ -20,11 +20,16 @@ class UserDatabaseExistenceFilter(
     }
 
     override fun filter(update: Update): Boolean {
-        val userId = update.message.from.id
+        val user = update.message?.from ?: update.callbackQuery?.from ?: return false
+        val userId = user.id
         if (!userService.exists(userId)) {
             log.debug("User $userId doesn't exist")
+            val chatId = update.message?.chatId ?: update.callbackQuery?.message?.chatId
+            if (chatId == null) {
+                return false
+            }
             telegramClient.execute(
-                messageFactory.createDoStartCommandFirstlyMessage(update.message.chatId.toString()),
+                messageFactory.createDoStartCommandFirstlyMessage(chatId.toString()),
             )
             return false
         }

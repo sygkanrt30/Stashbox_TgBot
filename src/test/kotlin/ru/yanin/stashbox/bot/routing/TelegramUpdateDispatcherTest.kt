@@ -14,6 +14,7 @@ import org.mockito.Mockito.verifyNoMoreInteractions
 import org.mockito.Mockito.`when`
 import org.telegram.telegrambots.meta.api.methods.botapimethods.BotApiMethod
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage
+import org.telegram.telegrambots.meta.api.objects.CallbackQuery
 import org.telegram.telegrambots.meta.api.objects.Update
 import org.telegram.telegrambots.meta.api.objects.User
 import org.telegram.telegrambots.meta.api.objects.chat.Chat
@@ -89,6 +90,24 @@ class TelegramUpdateDispatcherTest {
         val update = createUpdate("/start")
         `when`(filterChain.getFiltersFor(any())).thenReturn(emptyList())
         val response = sendMessage("update message")
+        `when`(router.handle(update)).thenReturn(response)
+        val dispatcher = TelegramUpdateDispatcher(router, filterChain)
+
+        val result = dispatcher.dispatch(update)
+
+        assertThat(result).isSameAs(response)
+        verify(router).handle(update)
+        verifyNoMoreInteractions(router)
+    }
+
+    @Test
+    fun `dispatch routes callback query without a top level message`() {
+        val message = createUpdate("callback message").message
+        val callbackQuery = mock(CallbackQuery::class.java)
+        `when`(callbackQuery.message).thenReturn(message)
+        val update = Update().apply { setCallbackQuery(callbackQuery) }
+        `when`(filterChain.getFiltersFor(null)).thenReturn(emptyList())
+        val response = sendMessage("callback response")
         `when`(router.handle(update)).thenReturn(response)
         val dispatcher = TelegramUpdateDispatcher(router, filterChain)
 

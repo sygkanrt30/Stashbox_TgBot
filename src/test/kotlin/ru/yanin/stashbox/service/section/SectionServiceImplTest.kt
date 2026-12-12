@@ -13,6 +13,7 @@ import ru.yanin.stashbox.domain.User
 import ru.yanin.stashbox.excpetion.SectionNameMustBeUniqueForUserException
 import ru.yanin.stashbox.repository.section.SectionRepository
 import ru.yanin.stashbox.service.user.UserService
+import java.util.Optional
 
 @Tag("unit")
 class SectionServiceImplTest {
@@ -49,6 +50,33 @@ class SectionServiceImplTest {
 
         assertThat(result).isEmpty()
         verify(sectionRepository).findAllByUserId(42L)
+        verifyNoMoreInteractions(sectionRepository)
+    }
+
+    @Test
+    fun `findByIdAndUserId returns section when it belongs to user`() {
+        val user = User(id = 42L, username = "john", languageCode = "en")
+        val section = Section(title = "first", user = user)
+        `when`(sectionRepository.findById(section.id)).thenReturn(Optional.of(section))
+
+        val result = sectionService.findByIdAndUserId(section.id, user.id)
+
+        assertThat(result).isEqualTo(section)
+        verify(sectionRepository).findById(section.id)
+        verifyNoMoreInteractions(sectionRepository)
+    }
+
+    @Test
+    fun `findByIdAndUserId returns null when section belongs to another user`() {
+        val owner = User(id = 42L, username = "john", languageCode = "en")
+        val anotherUser = User(id = 43L, username = "jane", languageCode = "en")
+        val section = Section(title = "first", user = owner)
+        `when`(sectionRepository.findById(section.id)).thenReturn(Optional.of(section))
+
+        val result = sectionService.findByIdAndUserId(section.id, anotherUser.id)
+
+        assertThat(result).isNull()
+        verify(sectionRepository).findById(section.id)
         verifyNoMoreInteractions(sectionRepository)
     }
 

@@ -40,7 +40,7 @@ validation:
 
 request:
   mapping:
-    confirmation: 'yes'
+    confirmation: '✅ yes, delete all'
 
 logging:
   level:

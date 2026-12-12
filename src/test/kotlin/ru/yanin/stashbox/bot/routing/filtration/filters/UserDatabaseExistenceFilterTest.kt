@@ -10,6 +10,7 @@ import org.mockito.Mockito.verifyNoInteractions
 import org.mockito.Mockito.`when`
 import org.springframework.core.Ordered
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage
+import org.telegram.telegrambots.meta.api.objects.CallbackQuery
 import org.telegram.telegrambots.meta.api.objects.Update
 import org.telegram.telegrambots.meta.api.objects.User
 import org.telegram.telegrambots.meta.api.objects.chat.Chat
@@ -58,6 +59,27 @@ class UserDatabaseExistenceFilterTest {
         verify(userService).exists(USER_ID)
         verify(messageFactory).createDoStartCommandFirstlyMessage(CHAT_ID.toString())
         verify(telegramClient).execute(message)
+    }
+
+    @Test
+    fun `filter supports callback queries`() {
+        val sender = User.builder()
+            .id(USER_ID)
+            .firstName("Test")
+            .isBot(false)
+            .build()
+        val message = createUpdate(USER_ID, CHAT_ID).message
+        val callbackQuery = mock(CallbackQuery::class.java)
+        `when`(callbackQuery.from).thenReturn(sender)
+        `when`(callbackQuery.message).thenReturn(message)
+        val update = Update().apply { setCallbackQuery(callbackQuery) }
+        `when`(userService.exists(USER_ID)).thenReturn(true)
+
+        val result = subject.filter(update)
+
+        assertThat(result).isTrue()
+        verify(userService).exists(USER_ID)
+        verifyNoInteractions(messageFactory, telegramClient)
     }
 
     @Test
