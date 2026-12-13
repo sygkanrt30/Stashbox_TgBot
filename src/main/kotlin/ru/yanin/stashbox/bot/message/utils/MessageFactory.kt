@@ -19,10 +19,17 @@ class MessageFactory(
         .replyMarkup(sectionManagementKeyboard.getReplyKeyboard())
         .build()
 
-    fun createCancelSuccessMessage(chatId: String): BotApiMethod<*> = getSampleOfMessage(chatId)
-        .text(MessageText.CANCEL_SUCCESS.value)
-        .replyMarkup(sectionManagementKeyboard.getReplyKeyboard())
-        .build()
+    fun createCancelSuccessMessageInSectionManagementLevel(chatId: String): BotApiMethod<*> =
+        getSampleOfMessage(chatId)
+            .text(MessageText.CANCEL_SUCCESS.value)
+            .replyMarkup(sectionManagementKeyboard.getReplyKeyboard())
+            .build()
+
+    fun createCancelSuccessMessageInItemManagementLevel(chatId: String): BotApiMethod<*> =
+        getSampleOfMessage(chatId)
+            .text(MessageText.CANCEL_SUCCESS.value)
+            .replyMarkup(currentSectionKeyboard.getReplyKeyboard())
+            .build()
 
     fun createSelectSectionMessage(chatId: String, userId: Long): BotApiMethod<*> = getSampleOfMessage(chatId)
         .text(MessageText.SELECT_SECTION.value)
@@ -41,6 +48,11 @@ class MessageFactory(
 
     fun createEnterTitleMessage(chatId: String): BotApiMethod<*> = getSampleOfMessage(chatId)
         .text(MessageText.ENTER_SECTION_NAME.value)
+        .replyMarkup(commonKeyboard.getCanselReplyKeyboard())
+        .build()
+
+    fun createEnterItemMessage(chatId: String): BotApiMethod<*> = getSampleOfMessage(chatId)
+        .text(MessageText.ENTER_ITEM.value)
         .replyMarkup(commonKeyboard.getCanselReplyKeyboard())
         .build()
 

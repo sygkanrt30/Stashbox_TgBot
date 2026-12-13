@@ -1,10 +1,11 @@
-package ru.yanin.stashbox.bot.handlers.action
+package ru.yanin.stashbox.bot.handlers.action.section
 
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.mockito.Mockito.*
+import org.telegram.telegrambots.meta.api.methods.AnswerCallbackQuery
 import org.telegram.telegrambots.meta.api.methods.botapimethods.BotApiMethod
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage
 import org.telegram.telegrambots.meta.api.objects.CallbackQuery
@@ -62,8 +63,8 @@ class ChooseSectionActionHandlerTest {
 
         val result = handler.handle(update)
 
-        assertThat(result).isInstanceOf(org.telegram.telegrambots.meta.api.methods.AnswerCallbackQuery::class.java)
-        assertThat((result as org.telegram.telegrambots.meta.api.methods.AnswerCallbackQuery).callbackQueryId)
+        assertThat(result).isInstanceOf(AnswerCallbackQuery::class.java)
+        assertThat((result as AnswerCallbackQuery).callbackQueryId)
             .isEqualTo(CALLBACK_ID)
         verify(currentSectionService).setCurrentSection(USER_ID, SECTION_ID)
         verify(messageFactory).createChosenSectionMessage(CHAT_ID.toString(), sectionName)
@@ -82,8 +83,8 @@ class ChooseSectionActionHandlerTest {
 
         val result = handler.handle(update)
 
-        assertThat(result).isInstanceOf(org.telegram.telegrambots.meta.api.methods.AnswerCallbackQuery::class.java)
-        assertThat((result as org.telegram.telegrambots.meta.api.methods.AnswerCallbackQuery).callbackQueryId)
+        assertThat(result).isInstanceOf(AnswerCallbackQuery::class.java)
+        assertThat((result as AnswerCallbackQuery).callbackQueryId)
             .isEqualTo(CALLBACK_ID)
         verify(currentSectionService).setCurrentSection(USER_ID, SECTION_ID)
         verify(messageFactory).createMessageWithSectionManagementKeyboard(CHAT_ID.toString(), MessageText.SORRY)

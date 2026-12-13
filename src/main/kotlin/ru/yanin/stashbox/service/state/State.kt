@@ -7,4 +7,6 @@ enum class State(
     CREATE_SECTION(true),
     DELETE_SECTION(true),
     DELETE_ALL_SECTIONS(true),
+
+    ADD_INFORMATION(false),
 }

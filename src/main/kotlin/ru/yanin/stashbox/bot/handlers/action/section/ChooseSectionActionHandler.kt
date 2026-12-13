@@ -1,4 +1,4 @@
-package ru.yanin.stashbox.bot.handlers.action
+package ru.yanin.stashbox.bot.handlers.action.section
 
 import org.springframework.stereotype.Component
 import org.telegram.telegrambots.meta.api.methods.AnswerCallbackQuery
