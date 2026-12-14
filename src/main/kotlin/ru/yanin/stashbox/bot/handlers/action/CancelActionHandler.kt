@@ -29,16 +29,17 @@ class CancelActionHandler(
         val message = update.message
         val chatId = message.chatId.toString()
         val userId = message.from.id
-        val currentState = stateService.loadCurrentState(userId)
 
-        if (currentState.currentAction != State.IDLE) {
+        val currentState = stateService.loadCurrentState(userId).currentAction
+
+        if (currentState != State.IDLE) {
             stateService.reset(userId)
         } else {
             log.debug("Invoke cancel on IDLE state")
         }
 
-        if (currentState.currentAction.isSectionManagement || currentState.currentAction == State.IDLE) {
-            telegramClient.execute(messageFactory.createCancelSuccessMessageInSectionManagementLevel(chatId))
+        if (currentState.isSectionManagement || currentState == State.IDLE) {
+            telegramClient.execute(messageFactory.createMustChooseSectionInItemManagementLevel(chatId))
             telegramClient.execute(messageFactory.createSelectSectionMessage(chatId, userId))
             return null
         }

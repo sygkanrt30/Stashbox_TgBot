@@ -46,6 +46,7 @@ dependencies {
     testImplementation("org.testcontainers:postgresql:$testContainer")
     testImplementation("org.testcontainers:junit-jupiter:$testContainer")
     testImplementation("org.springframework.boot:spring-boot-testcontainers")
+    testImplementation("org.mockito.kotlin:mockito-kotlin:3.2.0")
     testImplementation(kotlin("test"))
 }
 

@@ -40,12 +40,12 @@ class CancelActionHandlerTest {
         value = State::class,
         names = ["CREATE_SECTION", "DELETE_SECTION", "DELETE_ALL_SECTIONS"],
     )
-    fun `should send section management cancel and select section messages for section states`(state: State) {
+    fun `should ask to choose a section for section states`(state: State) {
         val update = createUpdate()
         val cancelMessage = mock(BotApiMethod::class.java)
         val selectSectionMessage = mock(BotApiMethod::class.java)
         `when`(stateService.loadCurrentState(userId)).thenReturn(ActionState(userId, state))
-        `when`(messageFactory.createCancelSuccessMessageInSectionManagementLevel(chatId.toString()))
+        `when`(messageFactory.createMustChooseSectionInItemManagementLevel(chatId.toString()))
             .thenReturn(cancelMessage)
         `when`(messageFactory.createSelectSectionMessage(chatId.toString(), userId))
             .thenReturn(selectSectionMessage)
@@ -56,15 +56,15 @@ class CancelActionHandlerTest {
         verify(stateService).reset(userId)
         verify(telegramClient).execute(cancelMessage)
         verify(telegramClient).execute(selectSectionMessage)
-        verify(messageFactory, never()).createCancelSuccessMessageInItemManagementLevel(anyString())
+        verify(messageFactory, never()).createCancelSuccessMessageInSectionManagementLevel(anyString())
     }
 
     @Test
-    fun `should send section management messages when current state is idle without resetting state`() {
+    fun `should ask to choose a section when current state is idle without resetting state`() {
         `when`(stateService.loadCurrentState(userId)).thenReturn(ActionState(userId, State.IDLE))
         val cancelMessage = mock(BotApiMethod::class.java)
         val selectSectionMessage = mock(BotApiMethod::class.java)
-        `when`(messageFactory.createCancelSuccessMessageInSectionManagementLevel(chatId.toString()))
+        `when`(messageFactory.createMustChooseSectionInItemManagementLevel(chatId.toString()))
             .thenReturn(cancelMessage)
         `when`(messageFactory.createSelectSectionMessage(chatId.toString(), userId))
             .thenReturn(selectSectionMessage)
@@ -75,7 +75,7 @@ class CancelActionHandlerTest {
         verify(stateService, never()).reset(userId)
         verify(telegramClient).execute(cancelMessage)
         verify(telegramClient).execute(selectSectionMessage)
-        verify(messageFactory, never()).createCancelSuccessMessageInItemManagementLevel(anyString())
+        verify(messageFactory, never()).createCancelSuccessMessageInSectionManagementLevel(anyString())
     }
 
     @Test
