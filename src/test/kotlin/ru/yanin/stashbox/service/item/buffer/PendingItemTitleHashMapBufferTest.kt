@@ -13,12 +13,12 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 
 @Tag("unit")
-class PendingItemTitleBufferTest {
-    private lateinit var buffer: PendingItemTitleBuffer
+class PendingItemTitleHashMapBufferTest {
+    private lateinit var buffer: PendingItemTitleHashMapBuffer
 
     @BeforeEach
     fun setUp() {
-        buffer = PendingItemTitleBuffer()
+        buffer = PendingItemTitleHashMapBuffer()
     }
 
     @Test
