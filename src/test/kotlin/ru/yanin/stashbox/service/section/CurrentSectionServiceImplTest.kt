@@ -35,7 +35,7 @@ class CurrentSectionServiceImplTest {
         val currentSection = createCurrentSection(section)
         `when`(currentSectionRepository.findById(USER_ID)).thenReturn(Optional.of(currentSection))
 
-        val result = service.getCurrentSection(USER_ID)
+        val result = service.getCurrentSectionName(USER_ID)
 
         assertThat(result).isEqualTo(SECTION_TITLE)
         verify(currentSectionRepository).findById(USER_ID)
@@ -46,7 +46,7 @@ class CurrentSectionServiceImplTest {
     fun `getCurrentSection throws when user has no current section record`() {
         `when`(currentSectionRepository.findById(USER_ID)).thenReturn(Optional.empty())
 
-        assertThatThrownBy { service.getCurrentSection(USER_ID) }
+        assertThatThrownBy { service.getCurrentSectionName(USER_ID) }
             .isInstanceOf(IllegalStateException::class.java)
             .hasMessage("Current section for user $USER_ID not found")
         verify(currentSectionRepository).findById(USER_ID)
@@ -58,7 +58,7 @@ class CurrentSectionServiceImplTest {
         val currentSection = createCurrentSection()
         `when`(currentSectionRepository.findById(USER_ID)).thenReturn(Optional.of(currentSection))
 
-        assertThatThrownBy { service.getCurrentSection(USER_ID) }
+        assertThatThrownBy { service.getCurrentSectionName(USER_ID) }
             .isInstanceOf(IllegalStateException::class.java)
             .hasMessage("User $USER_ID has no current section selected")
         verify(currentSectionRepository).findById(USER_ID)

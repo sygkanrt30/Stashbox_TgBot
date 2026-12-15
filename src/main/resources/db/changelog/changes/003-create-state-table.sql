@@ -1,9 +1,9 @@
 CREATE TABLE IF NOT EXISTS action_state
 (
-    user_id BIGINT PRIMARY KEY,
-    state VARCHAR(50) NOT NULL DEFAULT 'IDLE',
+    user_id    BIGINT PRIMARY KEY,
+    state      VARCHAR(50) NOT NULL DEFAULT 'IDLE',
     updated_at TIMESTAMPTZ,
-    created_at TIMESTAMPTZ DEFAULT now(),
+    created_at TIMESTAMPTZ          DEFAULT now(),
     CONSTRAINT fk_section_user FOREIGN KEY (user_id) REFERENCES tg_user (id)
 );
 

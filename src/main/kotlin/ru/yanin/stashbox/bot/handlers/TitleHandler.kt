@@ -19,7 +19,7 @@ class TitleHandler(
     override fun canHandle(update: Update): Boolean {
         if (update.hasMessage() && update.message.hasText()) {
             val text = update.message.text.trim()
-            if (text.length <= titleMaxLength && text !in unhandledSectionActions) {
+            if (text.length <= titleMaxLength && text !in Action.entries.map { it.txt }) {
                 return true
             }
         }
@@ -43,15 +43,5 @@ class TitleHandler(
         }
         // todo №2 answer if do search by title
         return null
-    }
-
-    private companion object {
-        val unhandledSectionActions = setOf(
-            Action.ADD_INFORMATION.txt,
-            Action.SEARCH_INFORMATION.txt,
-            Action.DELETE_INFORMATION.txt,
-            Action.GET_ALL_INFORMATION.txt,
-            Action.EXIT_SECTION.txt,
-        )
     }
 }

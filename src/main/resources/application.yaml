@@ -38,6 +38,10 @@ validation:
     lenght:
       max: 30
 
+item:
+  link:
+    max-caption-length: ${ITEM_LINK_MAX_CAPTION_LENGTH:200}
+
 request:
   mapping:
     confirmation: '✅ yes, delete all'

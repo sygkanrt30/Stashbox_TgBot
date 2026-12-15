@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS current_section
 (
-    user_id BIGINT PRIMARY KEY REFERENCES tg_user (id),
+    user_id    BIGINT PRIMARY KEY REFERENCES tg_user (id),
     section_id VARCHAR(64) UNIQUE,
     updated_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ DEFAULT now()
