@@ -12,7 +12,7 @@ import java.util.UUID
 
 @Entity
 @Table(name = "saved_item")
-class SavedItem(
+class Item(
     @Id
     @Column(name = "id", nullable = false, length = 64)
     @JdbcTypeCode(SqlTypes.VARCHAR)
@@ -20,8 +20,8 @@ class SavedItem(
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "section_id", nullable = false)
     var section: Section,
-    @Column(name = "title", nullable = false, length = 255)
-    var title: String,
+    @Column(name = "title", length = 255)
+    var title: String? = null,
     @Enumerated(EnumType.STRING)
     @Column(name = "content_type", nullable = false, length = 16)
     var contentType: ContentType,
@@ -33,16 +33,48 @@ class SavedItem(
     @Column(name = "created_at", nullable = false)
     var createdAt: Instant = Instant.now(),
     @OneToMany(mappedBy = "item", cascade = [CascadeType.ALL], orphanRemoval = true)
-    var attachments: MutableList<SavedItemAttachment> = mutableListOf(),
+    var attachments: MutableList<ItemAttachment> = mutableListOf(),
 ) {
-    fun addAttachment(attachment: SavedItemAttachment) {
+    fun addAttachment(attachment: ItemAttachment) {
         attachments.add(attachment)
         attachment.item = this
     }
 
-    fun removeAttachment(attachment: SavedItemAttachment) {
+    fun removeAttachment(attachment: ItemAttachment) {
         attachments.remove(attachment)
         attachment.item = null
+    }
+
+    fun copyItem(): Item {
+        val copy = Item(
+            id = id,
+            section = section,
+            title = title,
+            contentType = contentType,
+            bodyText = bodyText,
+            payload = payload.deepCopy(),
+            createdAt = createdAt,
+        )
+
+        attachments.forEach { attachment ->
+            copy.addAttachment(
+                ItemAttachment(
+                    position = attachment.position,
+                    mediaType = attachment.mediaType,
+                    telegramFileId = attachment.telegramFileId,
+                    telegramFileUniqueId = attachment.telegramFileUniqueId,
+                    storageKey = attachment.storageKey,
+                    mediaGroupId = attachment.mediaGroupId,
+                    fileName = attachment.fileName,
+                    mimeType = attachment.mimeType,
+                    fileSize = attachment.fileSize,
+                    durationSeconds = attachment.durationSeconds,
+                    width = attachment.width,
+                    height = attachment.height,
+                ),
+            )
+        }
+        return copy
     }
 
     final override fun equals(other: Any?): Boolean {
@@ -51,7 +83,7 @@ class SavedItem(
         val thisEffectiveClass = if (this is HibernateProxy) this.hibernateClass() else javaClass
         val otherEffectiveClass = if (other is HibernateProxy) other.hibernateClass() else other.javaClass
         if (thisEffectiveClass != otherEffectiveClass) return false
-        other as SavedItem
+        other as Item
         return id == other.id
     }
 

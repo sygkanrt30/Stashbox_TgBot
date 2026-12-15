@@ -1,7 +1,7 @@
-CREATE TABLE saved_item_attachment
+CREATE TABLE item_attachment
 (
     id                      VARCHAR(64) PRIMARY KEY,
-    item_id                 VARCHAR(64) NOT NULL REFERENCES saved_item (id) ON DELETE CASCADE,
+    item_id                 VARCHAR(64) NOT NULL REFERENCES item (id) ON DELETE CASCADE,
     position                INTEGER     NOT NULL CHECK (position > 0),
     media_type              VARCHAR(20) NOT NULL,
     telegram_file_id        TEXT,

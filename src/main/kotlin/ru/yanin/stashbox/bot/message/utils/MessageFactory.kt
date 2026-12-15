@@ -31,6 +31,12 @@ class MessageFactory(
             .replyMarkup(currentSectionKeyboard.getReplyKeyboard())
             .build()
 
+    fun createMustChooseSectionInItemManagementLevel(chatId: String): BotApiMethod<*> =
+        getSampleOfMessage(chatId)
+            .text(MessageText.FIRSTLY_CHOOSE_SECTION.value)
+            .replyMarkup(currentSectionKeyboard.getReplyKeyboard())
+            .build()
+
     fun createSelectSectionMessage(chatId: String, userId: Long): BotApiMethod<*> = getSampleOfMessage(chatId)
         .text(MessageText.SELECT_SECTION.value)
         .replyMarkup(sectionManagementKeyboard.getInlineKeyboard(userId))

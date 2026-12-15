@@ -10,6 +10,7 @@ enum class MessageText(
     ENTER_ITEM("Enter something you want to save in the storage"),
     ENTER_YES_IF_SURE("Press \"✅ Yes, delete all\" to confirm deleting all sections"),
     CANCEL_SUCCESS("The action has been cancelled"),
+    FIRSTLY_CHOOSE_SECTION("First, choose the section where you need to save the item"),
     SECTION_CREATED("The section has been created"),
     SECTION_DELETED("The section has been deleted"),
     ALL_SECTIONS_DELETED("All section have been deleted"),

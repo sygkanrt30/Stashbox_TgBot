@@ -14,4 +14,4 @@ databaseChangeLog:
   - include:
       file: db/changelog/changes/007-create-item-table.sql
   - include:
-      file: db/changelog/changes/008-create-saved-item-attachment.sql
+      file: db/changelog/changes/008-create-item-attachment.sql

@@ -13,14 +13,14 @@ import java.util.UUID
         UniqueConstraint(name = "unique_saved_item_attachment_position", columnNames = ["item_id", "position"]),
     ],
 )
-class SavedItemAttachment(
+class ItemAttachment(
     @Id
     @Column(name = "id", nullable = false, length = 64)
     @JdbcTypeCode(SqlTypes.VARCHAR)
     var id: UUID = UUID.randomUUID(),
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "item_id", nullable = false)
-    var item: SavedItem? = null,
+    var item: Item? = null,
     @Column(name = "position", nullable = false)
     var position: Int,
     @Enumerated(EnumType.STRING)
@@ -53,7 +53,7 @@ class SavedItemAttachment(
         val thisEffectiveClass = if (this is HibernateProxy) this.hibernateClass() else javaClass
         val otherEffectiveClass = if (other is HibernateProxy) other.hibernateClass() else other.javaClass
         if (thisEffectiveClass != otherEffectiveClass) return false
-        other as SavedItemAttachment
+        other as ItemAttachment
         return id == other.id
     }
 
