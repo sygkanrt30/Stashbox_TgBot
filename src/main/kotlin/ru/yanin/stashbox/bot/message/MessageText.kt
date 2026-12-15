@@ -7,6 +7,7 @@ enum class MessageText(
     SELECT_SECTION("Select a section"),
     DO_START_FIRST("To start use bot correctly - you have to enter '/start' command"),
     ENTER_SECTION_NAME("Enter section name"),
+    ADD_TITLE_FOR_ITEM("You can add title for item for quick search"),
     ENTER_ITEM("Enter something you want to save in the storage"),
     ENTER_YES_IF_SURE("Press \"✅ Yes, delete all\" to confirm deleting all sections"),
     CANCEL_SUCCESS("The action has been cancelled"),

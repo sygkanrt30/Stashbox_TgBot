@@ -15,6 +15,10 @@ class CurrentSectionServiceImpl(
     override fun getCurrentSectionName(userId: Long): String = getCurrentSectionOrTrow(userId).section?.title
         ?: throw IllegalStateException("User $userId has no current section selected")
 
+    @Transactional(readOnly = true)
+    override fun getCurrentSection(userId: Long) = getCurrentSectionOrTrow(userId).section
+        ?: throw IllegalStateException("User $userId has no current section selected")
+
     @Transactional
     override fun setCurrentSection(userId: Long, sectionId: UUID): String {
         val currentSection = getCurrentSectionOrTrow(userId)

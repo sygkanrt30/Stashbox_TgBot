@@ -9,6 +9,8 @@ import ru.yanin.stashbox.domain.Section
 import ru.yanin.stashbox.domain.User
 import ru.yanin.stashbox.domain.item.ContentType
 import ru.yanin.stashbox.domain.item.Item
+import ru.yanin.stashbox.domain.item.ItemAttachment
+import ru.yanin.stashbox.domain.item.MediaType
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 
@@ -89,6 +91,34 @@ class PendingItemTitleHashMapBufferTest {
     }
 
     @Test
+    fun `should collect three photos from the same album while waiting for title`() {
+        val userId = 1L
+        val groupId = "album-123"
+
+        assertThat(buffer.add(userId, createAlbumPhoto(userId, groupId, "photo-1"))).isTrue()
+        assertThat(buffer.add(userId, createAlbumPhoto(userId, groupId, "photo-2"))).isFalse()
+        assertThat(buffer.add(userId, createAlbumPhoto(userId, groupId, "photo-3", "Album caption"))).isFalse()
+
+        val pendingItem = buffer.remove(userId)
+
+        assertThat(pendingItem.attachments).hasSize(3)
+        assertThat(pendingItem.attachments.map { it.position }).containsExactly(0, 1, 2)
+        assertThat(pendingItem.attachments.map { it.mediaGroupId }).containsOnly(groupId)
+        assertThat(pendingItem.bodyText).isEqualTo("Album caption")
+        assertThat(pendingItem.contentType).isEqualTo(ContentType.MIXED)
+    }
+
+    @Test
+    fun `should not merge photos from a different album`() {
+        val userId = 1L
+        buffer.add(userId, createAlbumPhoto(userId, "album-1", "photo-1"))
+
+        assertThatThrownBy { buffer.add(userId, createAlbumPhoto(userId, "album-2", "photo-2")) }
+            .isInstanceOf(IllegalStateException::class.java)
+            .hasMessage("Item for userId=$userId is already in the buffer")
+    }
+
+    @Test
     fun `only one concurrent add succeeds for the same user`() {
         val userId = 1L
         val workers = 20
@@ -105,8 +135,7 @@ class PendingItemTitleHashMapBufferTest {
                     val item = createItem(bodyText = "text$index", userId = userId)
 
                     try {
-                        buffer.add(userId, item)
-                        item
+                        if (buffer.add(userId, item)) item else null
                     } catch (_: IllegalStateException) {
                         null
                     }
@@ -142,5 +171,26 @@ class PendingItemTitleHashMapBufferTest {
             bodyText = bodyText,
             contentType = ContentType.TEXT,
         )
+    }
+
+    private fun createAlbumPhoto(userId: Long, groupId: String, fileId: String, caption: String? = null): Item {
+        val item = Item(
+            section = Section(
+                title = "Test section",
+                user = User(id = userId, username = "test-user", languageCode = "ru"),
+            ),
+            bodyText = caption,
+            contentType = if (caption == null) ContentType.MEDIA else ContentType.MIXED,
+        )
+        item.addAttachment(
+            ItemAttachment(
+                position = 0,
+                mediaType = MediaType.PHOTO,
+                telegramFileId = fileId,
+                telegramFileUniqueId = fileId,
+                mediaGroupId = groupId,
+            ),
+        )
+        return item
     }
 }

@@ -15,6 +15,9 @@ enum class Action(
     GET_ALL_INFORMATION("📚 Get all information"),
     EXIT_SECTION("↩️ Exit section"),
 
+    // item
+    SKIP_TITLE_FOR_ITEM("Skip title"),
+
     // common
     CANCEL("❌ Cancel"),
 }

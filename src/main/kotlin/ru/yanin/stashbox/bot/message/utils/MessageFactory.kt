@@ -37,6 +37,12 @@ class MessageFactory(
             .replyMarkup(currentSectionKeyboard.getReplyKeyboard())
             .build()
 
+    fun createEnterTitleItemManagementLevel(chatId: String): BotApiMethod<*> =
+        getSampleOfMessage(chatId)
+            .text(MessageText.ADD_TITLE_FOR_ITEM.value)
+            .replyMarkup(commonKeyboard.getCanselOrSkipTitleReplyKeyboard())
+            .build()
+
     fun createSelectSectionMessage(chatId: String, userId: Long): BotApiMethod<*> = getSampleOfMessage(chatId)
         .text(MessageText.SELECT_SECTION.value)
         .replyMarkup(sectionManagementKeyboard.getInlineKeyboard(userId))
@@ -50,6 +56,12 @@ class MessageFactory(
         getSampleOfMessage(chatId)
             .text(text.value)
             .replyMarkup(sectionManagementKeyboard.getReplyKeyboard())
+            .build()
+
+    fun createMessageWithItemManagementKeyboard(chatId: String, text: MessageText): BotApiMethod<*> =
+        getSampleOfMessage(chatId)
+            .text(text.value)
+            .replyMarkup(currentSectionKeyboard.getReplyKeyboard())
             .build()
 
     fun createEnterTitleMessage(chatId: String): BotApiMethod<*> = getSampleOfMessage(chatId)

@@ -21,6 +21,17 @@ class CommonKeyboard(
         ).resizeKeyboard(true)
         .build()
 
+    fun getCanselOrSkipTitleReplyKeyboard(): ReplyKeyboardMarkup = ReplyKeyboardMarkup.builder()
+        .keyboard(
+            listOf(
+                KeyboardRow().apply {
+                    add(KeyboardButton(Action.CANCEL.txt))
+                    add(KeyboardButton(Action.SKIP_TITLE_FOR_ITEM.txt))
+                },
+            ),
+        ).resizeKeyboard(true)
+        .build()
+
     fun getYesOrCanselReplyKeyboard(): ReplyKeyboardMarkup = ReplyKeyboardMarkup.builder()
         .keyboard(
             listOf(
