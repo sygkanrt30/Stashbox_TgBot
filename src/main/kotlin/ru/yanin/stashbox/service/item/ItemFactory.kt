@@ -22,7 +22,9 @@ class ItemFactory(
             ?: throw IllegalArgumentException("Update does not contain a message")
         val attachments = attachmentFactory.createFrom(message)
         val bodyText = message.text ?: message.caption
-        val links = bodyText?.let { linkExtractor.extract(message, it) }.orEmpty()
+        val links = bodyText?.let {
+            linkExtractor.extract(message, it)
+        }.orEmpty()
 
         val item = Item(
             section = currentSectionService.getCurrentSection(userId),
