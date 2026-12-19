@@ -7,6 +7,10 @@ import ru.yanin.stashbox.domain.item.MediaType
 
 @Component
 class TelegramMessageAttachmentFactory {
+    private companion object {
+        private const val START_POSITION = 1
+    }
+
     fun createFrom(message: Message): List<ItemAttachment> = listOfNotNull(createAttachment(message))
         .onEach { attachment ->
             attachment.mediaGroupId = message.mediaGroupId
@@ -17,7 +21,7 @@ class TelegramMessageAttachmentFactory {
             val photo = message.photo.lastOrNull()
                 ?: throw IllegalArgumentException("Photo message does not contain photo sizes")
             ItemAttachment(
-                position = 0,
+                position = START_POSITION,
                 mediaType = MediaType.PHOTO,
                 telegramFileId = photo.fileId,
                 telegramFileUniqueId = photo.fileUniqueId,
@@ -28,7 +32,7 @@ class TelegramMessageAttachmentFactory {
         }
         message.hasVideo() -> message.video.let { video ->
             ItemAttachment(
-                position = 0,
+                position = START_POSITION,
                 mediaType = MediaType.VIDEO,
                 telegramFileId = video.fileId,
                 telegramFileUniqueId = video.fileUniqueId,
@@ -42,7 +46,7 @@ class TelegramMessageAttachmentFactory {
         }
         message.hasVoice() -> message.voice.let { voice ->
             ItemAttachment(
-                position = 0,
+                position = START_POSITION,
                 mediaType = MediaType.VOICE,
                 telegramFileId = voice.fileId,
                 telegramFileUniqueId = voice.fileUniqueId,
@@ -53,7 +57,7 @@ class TelegramMessageAttachmentFactory {
         }
         message.hasAudio() -> message.audio.let { audio ->
             ItemAttachment(
-                position = 0,
+                position = START_POSITION,
                 mediaType = MediaType.AUDIO,
                 telegramFileId = audio.fileId,
                 telegramFileUniqueId = audio.fileUniqueId,
@@ -65,7 +69,7 @@ class TelegramMessageAttachmentFactory {
         }
         message.hasDocument() -> message.document.let { document ->
             ItemAttachment(
-                position = 0,
+                position = START_POSITION,
                 mediaType = MediaType.DOCUMENT,
                 telegramFileId = document.fileId,
                 telegramFileUniqueId = document.fileUniqueId,
@@ -76,7 +80,7 @@ class TelegramMessageAttachmentFactory {
         }
         message.hasVideoNote() -> message.videoNote.let { videoNote ->
             ItemAttachment(
-                position = 0,
+                position = START_POSITION,
                 mediaType = MediaType.VIDEO_NOTE,
                 telegramFileId = videoNote.fileId,
                 telegramFileUniqueId = videoNote.fileUniqueId,

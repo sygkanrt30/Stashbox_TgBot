@@ -1,6 +1,14 @@
 spring:
   application:
     name: "Stashbox-Bot"
+  task:
+    scheduling:
+      thread-name-prefix: album-prompt-
+      pool:
+        size: 2
+      shutdown:
+        await-termination: true
+        await-termination-period: 5s
   datasource:
     url: jdbc:p6spy:postgresql://localhost:5435/stashbox
     username: ${POSTGRES_USER}
@@ -39,6 +47,8 @@ validation:
       max: 30
 
 item:
+  pending:
+    quiet-period: 700ms
   link:
     max-caption-length: ${ITEM_LINK_MAX_CAPTION_LENGTH:200}
 

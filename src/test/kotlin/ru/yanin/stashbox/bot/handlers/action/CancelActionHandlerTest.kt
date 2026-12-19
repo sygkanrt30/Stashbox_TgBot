@@ -14,6 +14,7 @@ import org.telegram.telegrambots.meta.api.objects.message.Message
 import org.telegram.telegrambots.meta.generics.TelegramClient
 import ru.yanin.stashbox.bot.message.utils.MessageFactory
 import ru.yanin.stashbox.domain.ActionState
+import ru.yanin.stashbox.service.item.ItemService
 import ru.yanin.stashbox.service.state.State
 import ru.yanin.stashbox.service.state.StateService
 import kotlin.test.Test
@@ -24,6 +25,7 @@ class CancelActionHandlerTest {
     private val chatId = 456L
     private lateinit var stateService: StateService
     private lateinit var telegramClient: TelegramClient
+    private lateinit var itemService: ItemService
     private lateinit var messageFactory: MessageFactory
     private lateinit var handler: CancelActionHandler
 
@@ -31,8 +33,9 @@ class CancelActionHandlerTest {
     fun setup() {
         stateService = mock(StateService::class.java)
         telegramClient = mock(TelegramClient::class.java)
+        itemService = mock(ItemService::class.java)
         messageFactory = mock(MessageFactory::class.java)
-        handler = CancelActionHandler(stateService, telegramClient, messageFactory)
+        handler = CancelActionHandler(stateService, telegramClient, itemService, messageFactory)
     }
 
     @ParameterizedTest
@@ -45,7 +48,7 @@ class CancelActionHandlerTest {
         val cancelMessage = mock(BotApiMethod::class.java)
         val selectSectionMessage = mock(BotApiMethod::class.java)
         `when`(stateService.loadCurrentState(userId)).thenReturn(ActionState(userId, state))
-        `when`(messageFactory.createMustChooseSectionInItemManagementLevel(chatId.toString()))
+        `when`(messageFactory.createCancelSuccessMessageInSectionManagementLevel(chatId.toString()))
             .thenReturn(cancelMessage)
         `when`(messageFactory.createSelectSectionMessage(chatId.toString(), userId))
             .thenReturn(selectSectionMessage)
@@ -56,7 +59,7 @@ class CancelActionHandlerTest {
         verify(stateService).reset(userId)
         verify(telegramClient).execute(cancelMessage)
         verify(telegramClient).execute(selectSectionMessage)
-        verify(messageFactory, never()).createCancelSuccessMessageInSectionManagementLevel(anyString())
+        verifyNoInteractions(itemService)
     }
 
     @Test
@@ -64,7 +67,7 @@ class CancelActionHandlerTest {
         `when`(stateService.loadCurrentState(userId)).thenReturn(ActionState(userId, State.IDLE))
         val cancelMessage = mock(BotApiMethod::class.java)
         val selectSectionMessage = mock(BotApiMethod::class.java)
-        `when`(messageFactory.createMustChooseSectionInItemManagementLevel(chatId.toString()))
+        `when`(messageFactory.createCancelSuccessMessageInSectionManagementLevel(chatId.toString()))
             .thenReturn(cancelMessage)
         `when`(messageFactory.createSelectSectionMessage(chatId.toString(), userId))
             .thenReturn(selectSectionMessage)
@@ -75,7 +78,7 @@ class CancelActionHandlerTest {
         verify(stateService, never()).reset(userId)
         verify(telegramClient).execute(cancelMessage)
         verify(telegramClient).execute(selectSectionMessage)
-        verify(messageFactory, never()).createCancelSuccessMessageInSectionManagementLevel(anyString())
+        verifyNoInteractions(itemService)
     }
 
     @Test
@@ -89,6 +92,7 @@ class CancelActionHandlerTest {
 
         assertThat(result).isSameAs(cancelMessage)
         verify(stateService).reset(userId)
+        verify(itemService).resetBufferForUser(userId)
         verify(messageFactory, never()).createCancelSuccessMessageInSectionManagementLevel(anyString())
         verify(messageFactory, never()).createSelectSectionMessage(anyString(), anyLong())
         verifyNoInteractions(telegramClient)
@@ -97,6 +101,30 @@ class CancelActionHandlerTest {
     @Test
     fun `should handle cancel action with surrounding whitespace`() {
         assertThat(handler.canHandle(createUpdate("  ${Action.CANCEL.txt}  "))).isTrue()
+    }
+
+    @Test
+    fun `should not handle a different text action`() {
+        assertThat(handler.canHandle(createUpdate("not cancel"))).isFalse()
+    }
+
+    @Test
+    fun `should not handle update without message`() {
+        assertThat(handler.canHandle(Update())).isFalse()
+    }
+
+    @Test
+    fun `should not handle message without text`() {
+        val sender = User.builder().id(userId).firstName("Test").isBot(false).build()
+        val chat = Chat.builder().id(chatId).type("private").build()
+        val message = Message.builder()
+            .messageId(1)
+            .from(sender)
+            .chat(chat)
+            .build()
+        val update = Update().apply { setMessage(message) }
+
+        assertThat(handler.canHandle(update)).isFalse()
     }
 
     private fun createUpdate(text: String = Action.CANCEL.txt): Update {

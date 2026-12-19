@@ -17,6 +17,7 @@ import ru.yanin.stashbox.domain.Section
 import ru.yanin.stashbox.domain.User
 import ru.yanin.stashbox.domain.item.ContentType
 import ru.yanin.stashbox.domain.item.Item
+import ru.yanin.stashbox.repository.item.ItemRepository
 import ru.yanin.stashbox.service.item.buffer.PendingItemTitleBuffer
 import org.telegram.telegrambots.meta.api.objects.User as TelegramUser
 
@@ -24,13 +25,15 @@ import org.telegram.telegrambots.meta.api.objects.User as TelegramUser
 class ItemServiceImplTest {
     private lateinit var buffer: PendingItemTitleBuffer
     private lateinit var itemFactory: ItemFactory
+    private lateinit var itemRepository: ItemRepository
     private lateinit var service: ItemServiceImpl
 
     @BeforeEach
     fun setUp() {
         buffer = mock(PendingItemTitleBuffer::class.java)
         itemFactory = mock(ItemFactory::class.java)
-        service = ItemServiceImpl(buffer, itemFactory)
+        itemRepository = mock(ItemRepository::class.java)
+        service = ItemServiceImpl(buffer, itemFactory, itemRepository)
     }
 
     @Test

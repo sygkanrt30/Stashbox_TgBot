@@ -11,7 +11,7 @@ import java.time.Instant
 import java.util.UUID
 
 @Entity
-@Table(name = "saved_item")
+@Table(name = "item")
 class Item(
     @Id
     @Column(name = "id", nullable = false, length = 64)

@@ -8,9 +8,9 @@ import java.util.UUID
 
 @Entity
 @Table(
-    name = "saved_item_attachment",
+    name = "item_attachment",
     uniqueConstraints = [
-        UniqueConstraint(name = "unique_saved_item_attachment_position", columnNames = ["item_id", "position"]),
+        UniqueConstraint(name = "unique_item_attachment_position", columnNames = ["item_id", "position"]),
     ],
 )
 class ItemAttachment(

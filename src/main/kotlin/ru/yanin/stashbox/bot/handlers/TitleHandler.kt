@@ -4,9 +4,11 @@ import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
 import org.telegram.telegrambots.meta.api.methods.botapimethods.BotApiMethod
 import org.telegram.telegrambots.meta.api.objects.Update
+import org.telegram.telegrambots.meta.api.objects.message.Message
 import org.telegram.telegrambots.meta.generics.TelegramClient
 import ru.yanin.stashbox.bot.handlers.action.Action
 import ru.yanin.stashbox.bot.message.utils.MessageFactory
+import ru.yanin.stashbox.dto.ActionWithTitleResponse
 import ru.yanin.stashbox.service.action.title.TitleActionService
 
 @Component
@@ -28,20 +30,32 @@ class TitleHandler(
 
     override fun handle(update: Update): BotApiMethod<*>? {
         val message = update.message
-
         val response = titleActionService.handleTitle(message.text.trim(), message.from.id)
-
-        if (response.isActionWithSection && response.answerMessage != null) {
-            val chatId = message.chatId.toString()
-            telegramClient.execute(
-                messageFactory.createMessageWithSectionManagementKeyboard(
-                    chatId,
-                    response.answerMessage,
-                ),
-            )
-            telegramClient.execute(messageFactory.createSelectSectionMessage(chatId, message.from.id))
+        when {
+            response.isActionWithSection && response.answerMessage != null -> sendAnswerForActionWithSection(response, message)
+            response.isActionWithItem && response.answerMessage != null -> sendAnswerForActionWithItem(response, message)
         }
-        // todo №2 answer if do search by title
         return null
+    }
+
+    private fun sendAnswerForActionWithSection(response: ActionWithTitleResponse, message: Message) {
+        val chatId = message.chatId.toString()
+        telegramClient.execute(
+            messageFactory.createMessageWithSectionManagementKeyboard(
+                chatId,
+                response.answerMessage!!,
+            ),
+        )
+        telegramClient.execute(messageFactory.createSelectSectionMessage(chatId, message.from.id))
+    }
+
+    private fun sendAnswerForActionWithItem(response: ActionWithTitleResponse, message: Message) {
+        val chatId = message.chatId.toString()
+        telegramClient.execute(
+            messageFactory.createMessageWithItemManagementKeyboard(
+                chatId,
+                response.answerMessage!!,
+            ),
+        )
     }
 }

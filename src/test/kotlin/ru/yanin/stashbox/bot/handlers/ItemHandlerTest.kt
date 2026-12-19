@@ -16,6 +16,7 @@ import ru.yanin.stashbox.bot.message.MessageText
 import ru.yanin.stashbox.bot.message.utils.MessageFactory
 import ru.yanin.stashbox.domain.ActionState
 import ru.yanin.stashbox.service.item.ItemService
+import ru.yanin.stashbox.service.item.scheduler.PendingItemScheduler
 import ru.yanin.stashbox.service.section.CurrentSectionService
 import ru.yanin.stashbox.service.state.State
 import ru.yanin.stashbox.service.state.StateService
@@ -28,6 +29,7 @@ class ItemHandlerTest {
     private lateinit var currentSectionService: CurrentSectionService
     private lateinit var telegramClient: TelegramClient
     private lateinit var itemService: ItemService
+    private lateinit var pendingItemScheduler: PendingItemScheduler
     private lateinit var handler: ItemHandler
 
     @BeforeEach
@@ -37,12 +39,13 @@ class ItemHandlerTest {
         currentSectionService = mock(CurrentSectionService::class.java)
         telegramClient = mock(TelegramClient::class.java)
         itemService = mock(ItemService::class.java)
-        handler = ItemHandler(stateService, messageFactory, currentSectionService, telegramClient, itemService)
+        pendingItemScheduler = mock(PendingItemScheduler::class.java)
+        handler = ItemHandler(stateService, messageFactory, currentSectionService, telegramClient, itemService, pendingItemScheduler, 30)
     }
 
     @Test
     fun `should handle regular text message`() {
-        assertThat(handler.canHandle(createUpdate("item"))).isTrue()
+        assertThat(handler.canHandle(createUpdate("This is a long item body with more than thirty characters"))).isTrue()
     }
 
     @Test
