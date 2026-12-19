@@ -11,6 +11,8 @@ import ru.yanin.stashbox.domain.item.ContentType
 import ru.yanin.stashbox.domain.item.Item
 import ru.yanin.stashbox.domain.item.ItemAttachment
 import ru.yanin.stashbox.domain.item.MediaType
+import ru.yanin.stashbox.service.item.DefaultTitleResolver
+import ru.yanin.stashbox.service.item.util.LinksPayloadMapper
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 
@@ -20,7 +22,7 @@ class PendingItemTitleHashMapBufferTest {
 
     @BeforeEach
     fun setUp() {
-        buffer = PendingItemTitleHashMapBuffer()
+        buffer = PendingItemTitleHashMapBuffer(DefaultTitleResolver(LinksPayloadMapper()))
     }
 
     @Test
@@ -30,19 +32,18 @@ class PendingItemTitleHashMapBufferTest {
         val item = createItem(bodyText, userId)
         buffer.add(userId, item)
 
-        val itemFromBuffer = buffer.remove(userId)
+        buffer.setTitle(userId, "Some text.....")
+        val itemFromBuffer = buffer.takeIfTitleSet(userId)!!
 
         assertThat(itemFromBuffer).isEqualTo(item)
         assertThat(itemFromBuffer).isNotSameAs(item)
     }
 
     @Test
-    fun `should throw exception when item does not exists in buffer`() {
+    fun `returns null when no item exists in buffer`() {
         val userId = 1L
 
-        assertThatThrownBy { buffer.remove(userId) }
-            .isInstanceOf(IllegalStateException::class.java)
-            .hasMessage("Buffer for userId=$userId is empty")
+        assertThat(buffer.takeIfTitleSet(userId)).isNull()
     }
 
     @Test
@@ -53,7 +54,8 @@ class PendingItemTitleHashMapBufferTest {
 
         buffer.add(userId, item)
 
-        val itemFromBuffer = buffer.remove(userId)
+        buffer.setTitle(userId, bodyText)
+        val itemFromBuffer = buffer.takeIfTitleSet(userId)!!
         assertThat(itemFromBuffer).isEqualTo(item)
     }
 
@@ -69,8 +71,10 @@ class PendingItemTitleHashMapBufferTest {
         buffer.add(userId1, item1)
         buffer.add(userId2, item2)
 
-        val itemFromBuffer1 = buffer.remove(userId1)
-        val itemFromBuffer2 = buffer.remove(userId2)
+        buffer.setTitle(userId1, bodyText1)
+        buffer.setTitle(userId2, bodyText2)
+        val itemFromBuffer1 = buffer.takeIfTitleSet(userId1)!!
+        val itemFromBuffer2 = buffer.takeIfTitleSet(userId2)!!
         assertThat(itemFromBuffer1).isEqualTo(item1)
         assertThat(itemFromBuffer2).isEqualTo(item2)
         assertThat(itemFromBuffer1).isNotEqualTo(itemFromBuffer2)
@@ -99,13 +103,24 @@ class PendingItemTitleHashMapBufferTest {
         assertThat(buffer.add(userId, createAlbumPhoto(userId, groupId, "photo-2"))).isFalse()
         assertThat(buffer.add(userId, createAlbumPhoto(userId, groupId, "photo-3", "Album caption"))).isFalse()
 
-        val pendingItem = buffer.remove(userId)
+        buffer.setTitle(userId, "Album title")
+        val pendingItem = buffer.takeIfTitleSet(userId)!!
 
         assertThat(pendingItem.attachments).hasSize(3)
         assertThat(pendingItem.attachments.map { it.position }).containsExactly(0, 1, 2)
         assertThat(pendingItem.attachments.map { it.mediaGroupId }).containsOnly(groupId)
         assertThat(pendingItem.bodyText).isEqualTo("Album caption")
         assertThat(pendingItem.contentType).isEqualTo(ContentType.MIXED)
+    }
+
+    @Test
+    fun `sets default title from caption and returns album id`() {
+        val userId = 1L
+        val groupId = "album-default-title"
+        buffer.add(userId, createAlbumPhoto(userId, groupId, "photo-1", "Caption title\ncaption body"))
+
+        assertThat(buffer.setDefaultTitle(userId)).isEqualTo(groupId)
+        assertThat(buffer.takeIfTitleSet(userId)?.title).isEqualTo("Caption title")
     }
 
     @Test
@@ -146,10 +161,11 @@ class PendingItemTitleHashMapBufferTest {
             start.countDown()
 
             val addedItems = tasks.mapNotNull { it.get() }
-            val itemFromBuffer = buffer.remove(userId)
+            buffer.setTitle(userId, "Concurrent title")
+            val itemFromBuffer = buffer.takeIfTitleSet(userId)!!
 
             assertThat(addedItems).hasSize(1)
-            assertThat(itemFromBuffer.title).isEqualTo(addedItems.single().title)
+            assertThat(itemFromBuffer.title).isEqualTo("Concurrent title")
             assertThat(itemFromBuffer).isNotSameAs(addedItems.single())
         } finally {
             pool.shutdownNow()

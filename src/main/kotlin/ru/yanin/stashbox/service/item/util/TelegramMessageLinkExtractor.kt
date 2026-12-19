@@ -25,9 +25,9 @@ class TelegramMessageLinkExtractor {
     fun extract(message: Message, bodyText: String): List<MessageLink> {
         val entityLinks = extractEntityLinks(selectEntities(message), bodyText)
         val visibleUrlLinks = extractVisibleUrls(bodyText)
-            .filterNot {
-                visibleLink -> entityLinks.any {
-                    entityLink -> visibleLink.overlaps(entityLink)
+            .filterNot { visibleLink ->
+                entityLinks.any { entityLink ->
+                    visibleLink.overlaps(entityLink)
                 }
             }
         return (entityLinks + visibleUrlLinks).sortedBy(MessageLink::startOffset)

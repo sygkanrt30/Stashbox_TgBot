@@ -3,18 +3,60 @@ package ru.yanin.stashbox.service.item.buffer
 import org.springframework.stereotype.Component
 import ru.yanin.stashbox.domain.item.ContentType
 import ru.yanin.stashbox.domain.item.Item
+import ru.yanin.stashbox.service.item.DefaultTitleResolver
 import java.util.concurrent.ConcurrentHashMap
 
 @Component
-class PendingItemTitleHashMapBuffer : PendingItemTitleBuffer {
+class PendingItemTitleHashMapBuffer(
+    private val defaultTitleResolver: DefaultTitleResolver,
+) : PendingItemTitleBuffer {
     private val buffer = ConcurrentHashMap<Long, Item>()
 
-    override fun remove(userId: Long): Item {
-        val item = buffer.remove(userId)
-        checkNotNull(item) {
-            "Buffer for userId=$userId is empty"
+    override fun hasPendingItem(userId: Long): Boolean = buffer.containsKey(userId)
+
+    override fun setTitle(userId: Long, title: String): String? {
+        var mediaGroupId: String? = null
+        buffer.compute(userId) { _, item ->
+            val pendingItem = checkNotNull(item) {
+                "Buffer for userId=$userId is empty"
+            }
+            pendingItem.title = title
+            mediaGroupId = pendingItem.attachments.firstOrNull()?.mediaGroupId
+            pendingItem
         }
-        return item.copyItem()
+        return mediaGroupId
+    }
+
+    override fun setDefaultTitle(userId: Long): String? {
+        var mediaGroupId: String? = null
+        buffer.compute(userId) { _, item ->
+            val pendingItem = checkNotNull(item) {
+                "Buffer for userId=$userId is empty"
+            }
+            if (pendingItem.title == null) {
+                pendingItem.title = defaultTitleResolver.resolve(pendingItem)
+            }
+            mediaGroupId = pendingItem.attachments.firstOrNull()?.mediaGroupId
+            pendingItem
+        }
+        return mediaGroupId
+    }
+
+    override fun takeIfTitleSet(userId: Long): Item? {
+        var itemToTake: Item? = null
+        buffer.computeIfPresent(userId) { _, item ->
+            if (item.title != null) {
+                itemToTake = item.copyItem()
+                null
+            } else {
+                item
+            }
+        }
+        return itemToTake
+    }
+
+    override fun resetForUser(userId: Long) {
+        buffer.remove(userId)
     }
 
     override fun add(userId: Long, item: Item): Boolean {
@@ -49,7 +91,7 @@ class PendingItemTitleHashMapBuffer : PendingItemTitleBuffer {
     private fun appendNewAttachments(pendingItem: Item, incomingItem: Item) {
         incomingItem.attachments.forEach { attachment ->
             if (!pendingItem.hasAttachment(attachment.telegramFileUniqueId)) {
-                attachment.position = pendingItem.attachments.size
+                attachment.position = pendingItem.attachments.size + 1
                 pendingItem.addAttachment(attachment)
             }
         }

@@ -24,10 +24,15 @@ class TitleActionServiceImpl(
             log.error("Can not find strategy for state ${state.name}")
             return ActionWithTitleResponse(
                 isActionWithSection = state.isSectionManagement,
+                isActionWithItem = state.isItemManagement,
                 answerMessage = MessageText.SORRY,
             )
         }
         val answerMessage = strategy.handle(title, userId)
-        return ActionWithTitleResponse(isActionWithSection = state.isSectionManagement, answerMessage = answerMessage)
+        return ActionWithTitleResponse(
+            isActionWithSection = state.isSectionManagement,
+            isActionWithItem = state.isItemManagement,
+            answerMessage = answerMessage,
+        )
     }
 }
