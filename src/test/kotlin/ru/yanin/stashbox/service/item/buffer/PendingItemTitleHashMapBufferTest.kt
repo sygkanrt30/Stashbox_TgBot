@@ -107,7 +107,7 @@ class PendingItemTitleHashMapBufferTest {
         val pendingItem = buffer.takeIfTitleSet(userId)!!
 
         assertThat(pendingItem.attachments).hasSize(3)
-        assertThat(pendingItem.attachments.map { it.position }).containsExactly(0, 1, 2)
+        assertThat(pendingItem.attachments.map { it.position }).containsExactly(1, 2, 3)
         assertThat(pendingItem.attachments.map { it.mediaGroupId }).containsOnly(groupId)
         assertThat(pendingItem.bodyText).isEqualTo("Album caption")
         assertThat(pendingItem.contentType).isEqualTo(ContentType.MIXED)
@@ -200,7 +200,7 @@ class PendingItemTitleHashMapBufferTest {
         )
         item.addAttachment(
             ItemAttachment(
-                position = 0,
+                position = 1,
                 mediaType = MediaType.PHOTO,
                 telegramFileId = fileId,
                 telegramFileUniqueId = fileId,
