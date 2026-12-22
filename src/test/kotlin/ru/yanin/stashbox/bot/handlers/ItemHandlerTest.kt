@@ -101,7 +101,7 @@ class ItemHandlerTest {
         val selectMessage = SendMessage.builder().chatId("456").text("Select section").build()
         `when`(stateService.loadCurrentState(123L)).thenReturn(ActionState(123L, State.IDLE))
         `when`(currentSectionService.getCurrentSectionName(123L)).thenThrow(IllegalStateException("No section"))
-        `when`(messageFactory.createCancelSuccessMessageInSectionManagementLevel("456")).thenReturn(cancelMessage)
+        `when`(messageFactory.createMustChooseSectionInItemManagementLevel("456")).thenReturn(cancelMessage)
         `when`(messageFactory.createSelectSectionMessage("456", 123L)).thenReturn(selectMessage)
 
         val result = handler.handle(update)
