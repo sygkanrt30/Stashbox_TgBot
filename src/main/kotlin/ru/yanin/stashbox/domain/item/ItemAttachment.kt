@@ -11,6 +11,7 @@ import java.util.UUID
     name = "item_attachment",
     uniqueConstraints = [
         UniqueConstraint(name = "unique_item_attachment_position", columnNames = ["item_id", "position"]),
+        UniqueConstraint(name = "unique_telegram_file_unique_id", columnNames = ["telegram_file_unique_id"]),
     ],
 )
 class ItemAttachment(
