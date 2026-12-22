@@ -68,7 +68,7 @@ class ItemHandler(
             true
         } catch (e: IllegalStateException) {
             log.debug(e.message)
-            telegramClient.execute(messageFactory.createCancelSuccessMessageInSectionManagementLevel(chatId))
+            telegramClient.execute(messageFactory.createMustChooseSectionInItemManagementLevel(chatId))
             telegramClient.execute(messageFactory.createSelectSectionMessage(chatId, userId))
             false
         }

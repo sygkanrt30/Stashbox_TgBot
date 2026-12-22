@@ -1,0 +1,46 @@
+package ru.yanin.stashbox.bot.handlers.action.item
+
+import org.slf4j.LoggerFactory
+import org.springframework.stereotype.Component
+import org.telegram.telegrambots.meta.api.methods.botapimethods.BotApiMethod
+import org.telegram.telegrambots.meta.api.objects.Update
+import org.telegram.telegrambots.meta.generics.TelegramClient
+import ru.yanin.stashbox.bot.handlers.TelegramUpdateHandler
+import ru.yanin.stashbox.bot.handlers.action.Action
+import ru.yanin.stashbox.bot.message.MessageText
+import ru.yanin.stashbox.bot.message.utils.MessageFactory
+import ru.yanin.stashbox.service.section.CurrentSectionService
+
+@Component
+class ExitSectionActionHandler(
+    private val messageFactory: MessageFactory,
+    private val telegramClient: TelegramClient,
+    private val currentSectionService: CurrentSectionService,
+) : TelegramUpdateHandler {
+    private companion object {
+        private val log = LoggerFactory.getLogger(ExitSectionActionHandler::class.java)
+    }
+
+    override fun canHandle(update: Update): Boolean =
+        update.hasMessage() &&
+            update.message.hasText() &&
+            update.message.text.trim() == Action.EXIT_SECTION.txt
+
+    override fun handle(update: Update): BotApiMethod<*>? {
+        val message = update.message
+
+        val userId = message.from.id
+        try {
+            currentSectionService.resetCurrentSection(userId)
+        } catch (_: IllegalStateException) {
+            log.debug("User id={} has no current section", userId)
+            return null
+        }
+
+        val chatId = message.chat.id.toString()
+        val exitMessage = messageFactory.createMessageWithSectionManagementKeyboard(chatId, MessageText.EXIT)
+        telegramClient.execute(exitMessage)
+        telegramClient.execute(messageFactory.createSelectSectionMessage(chatId, userId))
+        return null
+    }
+}
