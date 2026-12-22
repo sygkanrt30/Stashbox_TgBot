@@ -17,6 +17,7 @@ enum class MessageText(
     SECTION_DELETED("The section has been deleted"),
     ALL_SECTIONS_DELETED("All section have been deleted"),
     CHOSEN_SECTION("Section ** chosen"),
+    EXIT("Exit from section"),
 
     SORRY("Sorry something went wrong"),
     CANCEL("The action has been cancelled"),
