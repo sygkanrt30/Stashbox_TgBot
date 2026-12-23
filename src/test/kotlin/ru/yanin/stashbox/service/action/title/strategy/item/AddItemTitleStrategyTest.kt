@@ -14,7 +14,7 @@ class AddItemTitleStrategyTest {
 
     @Test
     fun `supports only add information state`() {
-        assertThat(strategy.supports(ru.yanin.stashbox.service.state.State.ADD_INFORMATION)).isTrue()
+        assertThat(strategy.supports(ru.yanin.stashbox.service.state.State.ADD_ITEM)).isTrue()
         assertThat(strategy.supports(ru.yanin.stashbox.service.state.State.IDLE)).isFalse()
     }
 

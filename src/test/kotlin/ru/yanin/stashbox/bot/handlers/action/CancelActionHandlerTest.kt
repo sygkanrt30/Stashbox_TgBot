@@ -84,7 +84,7 @@ class CancelActionHandlerTest {
     @Test
     fun `should return item management cancel message for item state`() {
         val cancelMessage = mock(BotApiMethod::class.java)
-        `when`(stateService.loadCurrentState(userId)).thenReturn(ActionState(userId, State.ADD_INFORMATION))
+        `when`(stateService.loadCurrentState(userId)).thenReturn(ActionState(userId, State.ADD_ITEM))
         `when`(messageFactory.createCancelSuccessMessageInItemManagementLevel(chatId.toString()))
             .thenReturn(cancelMessage)
 

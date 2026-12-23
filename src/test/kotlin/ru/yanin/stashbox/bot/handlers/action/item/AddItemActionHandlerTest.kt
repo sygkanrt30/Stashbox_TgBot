@@ -31,21 +31,21 @@ class AddItemActionHandlerTest {
 
     @Test
     fun `should handle add information action`() {
-        val update = createUpdate(Action.ADD_INFORMATION.txt)
+        val update = createUpdate(Action.ADD_ITEM.txt)
 
         assertThat(handler.canHandle(update)).isTrue()
     }
 
     @Test
     fun `should handle add information action with surrounding whitespace`() {
-        val update = createUpdate("  ${Action.ADD_INFORMATION.txt}  ")
+        val update = createUpdate("  ${Action.ADD_ITEM.txt}  ")
 
         assertThat(handler.canHandle(update)).isTrue()
     }
 
     @Test
     fun `should not handle a different action`() {
-        val update = createUpdate(Action.SEARCH_INFORMATION.txt)
+        val update = createUpdate(Action.SEARCH_ITEMS.txt)
 
         assertThat(handler.canHandle(update)).isFalse()
     }
@@ -54,7 +54,7 @@ class AddItemActionHandlerTest {
     fun `should update state and return enter item message`() {
         val userId = 123L
         val chatId = 456L
-        val update = createUpdate(Action.ADD_INFORMATION.txt, userId, chatId)
+        val update = createUpdate(Action.ADD_ITEM.txt, userId, chatId)
         val enterItemMessage = SendMessage.builder()
             .chatId(chatId.toString())
             .text(MessageText.ENTER_ITEM.value)
@@ -63,7 +63,7 @@ class AddItemActionHandlerTest {
 
         val result = handler.handle(update)
 
-        verify(stateService).updateState(userId, State.ADD_INFORMATION)
+        verify(stateService).updateState(userId, State.ADD_ITEM)
         assertThat(result).isSameAs(enterItemMessage)
     }
 

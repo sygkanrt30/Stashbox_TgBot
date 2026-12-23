@@ -9,5 +9,6 @@ enum class State(
     DELETE_SECTION(true, false),
     DELETE_ALL_SECTIONS(true, false),
 
-    ADD_INFORMATION(false, true),
+    ADD_ITEM(false, true),
+    GET_ITEMS_BY_TYPE(false, true),
 }

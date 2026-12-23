@@ -36,7 +36,7 @@ class CancelActionHandler(
 
         if (currentState != State.IDLE) {
             stateService.reset(userId)
-            if (currentState == State.ADD_INFORMATION) {
+            if (currentState == State.ADD_ITEM) {
                 itemService.resetBufferForUser(userId)
             }
         } else {

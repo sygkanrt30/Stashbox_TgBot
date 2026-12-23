@@ -17,7 +17,7 @@ class AddItemTitleStrategy(
         private val log = LoggerFactory.getLogger(AddItemTitleStrategy::class.java)
     }
 
-    override fun supports(state: State): Boolean = state == State.ADD_INFORMATION
+    override fun supports(state: State): Boolean = state == State.ADD_ITEM
 
     override fun handle(text: String, userId: Long): MessageText? {
         val mediaGroupId = itemService.setTitle(userId, text)

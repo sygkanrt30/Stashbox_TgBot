@@ -96,7 +96,7 @@ class ItemHandler(
 
     private fun updateStateWhenStartingFromIdle(userId: Long, isIdle: Boolean) {
         if (isIdle) {
-            stateService.updateState(userId, State.ADD_INFORMATION)
+            stateService.updateState(userId, State.ADD_ITEM)
         }
     }
 

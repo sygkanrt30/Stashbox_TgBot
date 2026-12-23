@@ -70,7 +70,7 @@ class ItemHandlerTest {
 
         verify(currentSectionService).getCurrentSectionName(123L)
         verify(itemService).addItemInBuffer(123L, update)
-        verify(stateService).updateState(123L, State.ADD_INFORMATION)
+        verify(stateService).updateState(123L, State.ADD_ITEM)
         assertThat(result).isSameAs(prompt)
     }
 
@@ -88,7 +88,7 @@ class ItemHandlerTest {
 
         verify(currentSectionService).getCurrentSectionName(123L)
         verify(itemService).addItemInBuffer(123L, update)
-        verify(stateService, never()).updateState(123L, State.ADD_INFORMATION)
+        verify(stateService, never()).updateState(123L, State.ADD_ITEM)
         verify(messageFactory).createMessageWithItemManagementKeyboard("456", MessageText.SORRY)
         verify(messageFactory, never()).createEnterTitleItemManagementLevel(anyString())
         assertThat(result).isSameAs(sorryMessage)
@@ -117,7 +117,7 @@ class ItemHandlerTest {
     fun `should save item without checking section when another action is active`() {
         val update = createUpdate("item")
         val prompt = SendMessage.builder().chatId("456").text("Enter title").build()
-        `when`(stateService.loadCurrentState(123L)).thenReturn(ActionState(123L, State.ADD_INFORMATION))
+        `when`(stateService.loadCurrentState(123L)).thenReturn(ActionState(123L, State.ADD_ITEM))
         `when`(itemService.addItemInBuffer(123L, update)).thenReturn(true)
         `when`(messageFactory.createEnterTitleItemManagementLevel("456")).thenReturn(prompt)
 
@@ -125,7 +125,7 @@ class ItemHandlerTest {
 
         verifyNoInteractions(currentSectionService)
         verify(itemService).addItemInBuffer(123L, update)
-        verify(stateService, never()).updateState(123L, State.ADD_INFORMATION)
+        verify(stateService, never()).updateState(123L, State.ADD_ITEM)
         assertThat(result).isSameAs(prompt)
     }
 
