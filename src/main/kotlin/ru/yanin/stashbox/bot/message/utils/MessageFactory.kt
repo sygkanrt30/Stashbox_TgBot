@@ -5,6 +5,7 @@ import org.telegram.telegrambots.meta.api.methods.botapimethods.BotApiMethod
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage
 import ru.yanin.stashbox.bot.keyboard.common.CommonKeyboard
 import ru.yanin.stashbox.bot.keyboard.current_section.CurrentSectionKeyboard
+import ru.yanin.stashbox.bot.keyboard.current_section.GetByTypeWayKeyboard
 import ru.yanin.stashbox.bot.keyboard.section_managment.SectionManagementKeyboard
 import ru.yanin.stashbox.bot.message.MessageText
 
@@ -13,6 +14,7 @@ class MessageFactory(
     private val sectionManagementKeyboard: SectionManagementKeyboard,
     private val currentSectionKeyboard: CurrentSectionKeyboard,
     private val commonKeyboard: CommonKeyboard,
+    private val getByTypeWayKeyboard: GetByTypeWayKeyboard
 ) {
     fun createFirstHiMessage(chatId: String): BotApiMethod<*> = getSampleOfMessage(chatId)
         .text(MessageText.HI.value)
@@ -73,6 +75,11 @@ class MessageFactory(
         .text(MessageText.ENTER_ITEM.value)
         .replyMarkup(commonKeyboard.getCanselReplyKeyboard())
         .build()
+
+    fun createChooseContentKindMessage(chatId: String): BotApiMethod<*> = getSampleOfMessage(chatId)
+    .text(MessageText.CHOOSE_CONTENT_KIND.value)
+    .replyMarkup(getByTypeWayKeyboard.getReplyKeyboard())
+    .build()
 
     fun createYesOrCanselMessage(chatId: String): BotApiMethod<*> = getSampleOfMessage(chatId)
         .text(MessageText.ENTER_YES_IF_SURE.value)

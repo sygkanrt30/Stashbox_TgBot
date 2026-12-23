@@ -17,6 +17,8 @@ enum class Action(
 
     // item
     SKIP_TITLE_FOR_ITEM("Skip title"),
+    CONTENT_TYPE("Content type"),
+    MEDIA_TYPE("Media type"),
 
     // common
     CANCEL("❌ Cancel"),
