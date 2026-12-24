@@ -1,22 +1,27 @@
 package ru.yanin.stashbox.bot.keyboard.current_section
 
-import org.telegram.telegrambots.meta.api.objects.replykeyboard.ReplyKeyboardMarkup
-import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.KeyboardButton
-import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.KeyboardRow
 import org.springframework.stereotype.Component
-import ru.yanin.stashbox.bot.handlers.action.Action
+import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup
+import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardButton
+import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardRow
+import ru.yanin.stashbox.service.item.type.ItemContentTypeService
 
 @Component
-class GetByTypeWayKeyboard {
-    fun getReplyKeyboard(): ReplyKeyboardMarkup = ReplyKeyboardMarkup.builder()
-        .keyboard(
-            listOf(
-                KeyboardRow().apply {
-                    add(KeyboardButton(Action.CONTENT_TYPE.txt))
-                    add(KeyboardButton(Action.MEDIA_TYPE.txt))
-                },
-            ),
-        )
-        .resizeKeyboard(true)
-        .build()
+class GetByTypeWayKeyboard(private val itemContentTypeService: ItemContentTypeService) {
+    fun getInlineKeyboard(userId: Long): InlineKeyboardMarkup {
+        val buttons = itemContentTypeService.getAllContentTypeExists(userId).map { value ->
+            InlineKeyboardRow().apply {
+                add(
+                    InlineKeyboardButton.builder()
+                        .text(value.name.lowercase().replaceFirstChar { it.titlecase() })
+                        .callbackData("contentType:$value")
+                        .build(),
+                )
+            }
+        }.toList()
+
+        return InlineKeyboardMarkup.builder()
+            .keyboard(buttons)
+            .build()
+    }
 }

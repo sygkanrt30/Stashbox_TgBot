@@ -22,6 +22,6 @@ class GetAllByTypeActionHandler(
     override fun handle(update: Update): BotApiMethod<*> {
         val message = update.message
         stateService.updateState(message.from.id, State.GET_ITEMS_BY_TYPE)
-        return messageFactory.createChooseContentKindMessage(message.chatId.toString())
+        return messageFactory.createChooseContentTypeMessage(message.chatId.toString(), message.from.id)
     }
 }

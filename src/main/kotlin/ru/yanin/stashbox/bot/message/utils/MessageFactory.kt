@@ -14,7 +14,7 @@ class MessageFactory(
     private val sectionManagementKeyboard: SectionManagementKeyboard,
     private val currentSectionKeyboard: CurrentSectionKeyboard,
     private val commonKeyboard: CommonKeyboard,
-    private val getByTypeWayKeyboard: GetByTypeWayKeyboard
+    private val getByTypeWayKeyboard: GetByTypeWayKeyboard,
 ) {
     fun createFirstHiMessage(chatId: String): BotApiMethod<*> = getSampleOfMessage(chatId)
         .text(MessageText.HI.value)
@@ -76,10 +76,10 @@ class MessageFactory(
         .replyMarkup(commonKeyboard.getCanselReplyKeyboard())
         .build()
 
-    fun createChooseContentKindMessage(chatId: String): BotApiMethod<*> = getSampleOfMessage(chatId)
-    .text(MessageText.CHOOSE_CONTENT_KIND.value)
-    .replyMarkup(getByTypeWayKeyboard.getReplyKeyboard())
-    .build()
+    fun createChooseContentTypeMessage(chatId: String, userId: Long): BotApiMethod<*> = getSampleOfMessage(chatId)
+        .text(MessageText.CHOOSE_CONTENT_TYPE.value)
+        .replyMarkup(getByTypeWayKeyboard.getInlineKeyboard(userId))
+        .build()
 
     fun createYesOrCanselMessage(chatId: String): BotApiMethod<*> = getSampleOfMessage(chatId)
         .text(MessageText.ENTER_YES_IF_SURE.value)
