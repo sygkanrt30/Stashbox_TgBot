@@ -5,6 +5,7 @@ import org.telegram.telegrambots.meta.api.methods.botapimethods.BotApiMethod
 import org.telegram.telegrambots.meta.api.objects.Update
 import ru.yanin.stashbox.bot.handlers.TelegramUpdateHandler
 import ru.yanin.stashbox.bot.handlers.action.Action
+import ru.yanin.stashbox.bot.message.MessageText
 import ru.yanin.stashbox.bot.message.utils.MessageFactory
 import ru.yanin.stashbox.service.state.State
 import ru.yanin.stashbox.service.state.StateService
@@ -22,6 +23,9 @@ class DeleteSectionActionHandler(
     override fun handle(update: Update): BotApiMethod<*>? {
         val message = update.message
         stateService.updateState(message.from.id, State.DELETE_SECTION)
-        return messageFactory.createEnterTitleMessage(message.chatId.toString())
+        return messageFactory.createMessageWithCanselReplyKeyboard(
+            message.chatId.toString(),
+            MessageText.ENTER_SECTION_NAME.value
+        )
     }
 }

@@ -66,18 +66,13 @@ class MessageFactory(
             .replyMarkup(currentSectionKeyboard.getReplyKeyboard())
             .build()
 
-    fun createEnterTitleMessage(chatId: String): BotApiMethod<*> = getSampleOfMessage(chatId)
-        .text(MessageText.ENTER_SECTION_NAME.value)
-        .replyMarkup(commonKeyboard.getCanselReplyKeyboard())
-        .build()
-
-    fun createEnterItemMessage(chatId: String): BotApiMethod<*> = getSampleOfMessage(chatId)
-        .text(MessageText.ENTER_ITEM.value)
+    fun createMessageWithCanselReplyKeyboard(chatId: String, text: String): BotApiMethod<*> = getSampleOfMessage(chatId)
+        .text(text)
         .replyMarkup(commonKeyboard.getCanselReplyKeyboard())
         .build()
 
     fun createChooseContentTypeMessage(chatId: String, userId: Long): BotApiMethod<*> = getSampleOfMessage(chatId)
-        .text(MessageText.CHOOSE_CONTENT_TYPE.value)
+        .text(MessageText.ALL_CONTENT_TYPE_IN_STORAGE.value)
         .replyMarkup(getByTypeWayKeyboard.getInlineKeyboard(userId))
         .build()
 
