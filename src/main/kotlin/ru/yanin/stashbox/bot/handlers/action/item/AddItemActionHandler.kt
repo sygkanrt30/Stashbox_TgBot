@@ -25,7 +25,7 @@ class AddItemActionHandler(
         stateService.updateState(message.from.id, State.ADD_ITEM)
         return messageFactory.createMessageWithCanselReplyKeyboard(
             message.chatId.toString(),
-            MessageText.ENTER_ITEM.value
+            MessageText.ENTER_ITEM.value,
         )
     }
 }

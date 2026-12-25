@@ -25,7 +25,7 @@ class DeleteSectionActionHandler(
         stateService.updateState(message.from.id, State.DELETE_SECTION)
         return messageFactory.createMessageWithCanselReplyKeyboard(
             message.chatId.toString(),
-            MessageText.ENTER_SECTION_NAME.value
+            MessageText.ENTER_SECTION_NAME.value,
         )
     }
 }

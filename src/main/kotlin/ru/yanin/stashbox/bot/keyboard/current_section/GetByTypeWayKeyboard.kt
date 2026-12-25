@@ -7,7 +7,9 @@ import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKe
 import ru.yanin.stashbox.service.item.type.ItemContentTypeService
 
 @Component
-class GetByTypeWayKeyboard(private val itemContentTypeService: ItemContentTypeService) {
+class GetByTypeWayKeyboard(
+    private val itemContentTypeService: ItemContentTypeService,
+) {
     fun getInlineKeyboard(userId: Long): InlineKeyboardMarkup {
         val buttons = itemContentTypeService.getAllContentTypeExists(userId).map { value ->
             InlineKeyboardRow().apply {

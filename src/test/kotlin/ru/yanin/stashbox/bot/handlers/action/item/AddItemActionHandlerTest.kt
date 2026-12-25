@@ -59,10 +59,12 @@ class AddItemActionHandlerTest {
             .chatId(chatId.toString())
             .text(MessageText.ENTER_ITEM.value)
             .build()
-        `when`(messageFactory.createMessageWithCanselReplyKeyboard(
-            chatId.toString(),
-            MessageText.ENTER_ITEM.value
-        )).thenReturn(enterItemMessage)
+        `when`(
+            messageFactory.createMessageWithCanselReplyKeyboard(
+                chatId.toString(),
+                MessageText.ENTER_ITEM.value,
+            ),
+        ).thenReturn(enterItemMessage)
 
         val result = handler.handle(update)
 

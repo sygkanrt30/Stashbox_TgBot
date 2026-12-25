@@ -7,7 +7,7 @@ import org.telegram.telegrambots.meta.api.objects.Update
 import org.telegram.telegrambots.meta.generics.TelegramClient
 import ru.yanin.stashbox.bot.handlers.TelegramUpdateHandler
 import ru.yanin.stashbox.bot.message.utils.MessageFactory
-import ru.yanin.stashbox.service.item.ItemService
+import ru.yanin.stashbox.service.item.ItemCreationService
 import ru.yanin.stashbox.service.state.State
 import ru.yanin.stashbox.service.state.StateService
 
@@ -15,7 +15,7 @@ import ru.yanin.stashbox.service.state.StateService
 class CancelActionHandler(
     private val stateService: StateService,
     private val telegramClient: TelegramClient,
-    private val itemService: ItemService,
+    private val itemService: ItemCreationService,
     private val messageFactory: MessageFactory,
 ) : TelegramUpdateHandler {
     companion object {
@@ -37,7 +37,7 @@ class CancelActionHandler(
         if (currentState != State.IDLE) {
             stateService.reset(userId)
             if (currentState == State.ADD_ITEM) {
-                itemService.resetBufferForUser(userId)
+                itemService.cancel(userId)
             }
         } else {
             log.debug("Invoke cancel on IDLE state")

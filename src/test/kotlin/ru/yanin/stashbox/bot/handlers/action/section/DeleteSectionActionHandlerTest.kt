@@ -43,8 +43,8 @@ class DeleteSectionActionHandlerTest {
         `when`(
             messageFactory.createMessageWithCanselReplyKeyboard(
                 chatId.toString(),
-                MessageText.ENTER_SECTION_NAME.value
-            )
+                MessageText.ENTER_SECTION_NAME.value,
+            ),
         ).thenReturn(message)
 
         val result = deleteSectionActionHandler.handle(update)
@@ -66,7 +66,7 @@ class DeleteSectionActionHandlerTest {
             .isInstanceOf(RuntimeException::class.java)
         verify(messageFactory, never()).createMessageWithCanselReplyKeyboard(
             chatId.toString(),
-            MessageText.ENTER_SECTION_NAME.value
+            MessageText.ENTER_SECTION_NAME.value,
         )
     }
 
