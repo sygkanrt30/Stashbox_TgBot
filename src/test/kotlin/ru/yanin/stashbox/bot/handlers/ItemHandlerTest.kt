@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Tag
 import org.mockito.Mockito.*
 import org.mockito.Mockito.doThrow
 import org.mockito.kotlin.any
+import org.mockito.kotlin.eq
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage
 import org.telegram.telegrambots.meta.api.objects.Update
 import org.telegram.telegrambots.meta.api.objects.User
@@ -15,8 +16,7 @@ import org.telegram.telegrambots.meta.generics.TelegramClient
 import ru.yanin.stashbox.bot.message.MessageText
 import ru.yanin.stashbox.bot.message.utils.MessageFactory
 import ru.yanin.stashbox.domain.ActionState
-import ru.yanin.stashbox.service.item.ItemService
-import ru.yanin.stashbox.service.item.scheduler.PendingItemScheduler
+import ru.yanin.stashbox.service.item.ItemCreationService
 import ru.yanin.stashbox.service.section.CurrentSectionService
 import ru.yanin.stashbox.service.state.State
 import ru.yanin.stashbox.service.state.StateService
@@ -28,8 +28,7 @@ class ItemHandlerTest {
     private lateinit var messageFactory: MessageFactory
     private lateinit var currentSectionService: CurrentSectionService
     private lateinit var telegramClient: TelegramClient
-    private lateinit var itemService: ItemService
-    private lateinit var pendingItemScheduler: PendingItemScheduler
+    private lateinit var itemService: ItemCreationService
     private lateinit var handler: ItemHandler
 
     @BeforeEach
@@ -38,9 +37,8 @@ class ItemHandlerTest {
         messageFactory = mock(MessageFactory::class.java)
         currentSectionService = mock(CurrentSectionService::class.java)
         telegramClient = mock(TelegramClient::class.java)
-        itemService = mock(ItemService::class.java)
-        pendingItemScheduler = mock(PendingItemScheduler::class.java)
-        handler = ItemHandler(stateService, messageFactory, currentSectionService, telegramClient, itemService, pendingItemScheduler, 30)
+        itemService = mock(ItemCreationService::class.java)
+        handler = ItemHandler(stateService, messageFactory, currentSectionService, telegramClient, itemService, 30)
     }
 
     @Test
@@ -63,14 +61,14 @@ class ItemHandlerTest {
         val update = createUpdate("item")
         val prompt = SendMessage.builder().chatId("456").text("Enter title").build()
         `when`(stateService.loadCurrentState(123L)).thenReturn(ActionState(123L, State.IDLE))
-        `when`(itemService.addItemInBuffer(123L, update)).thenReturn(true)
+        `when`(itemService.addItem(eq(123L), eq(update), any())).thenReturn(true)
         `when`(messageFactory.createEnterTitleItemManagementLevel("456")).thenReturn(prompt)
 
         val result = handler.handle(update)
 
         verify(currentSectionService).getCurrentSectionName(123L)
-        verify(itemService).addItemInBuffer(123L, update)
-        verify(stateService).updateState(123L, State.ADD_INFORMATION)
+        verify(itemService).addItem(eq(123L), eq(update), any())
+        verify(stateService).updateState(123L, State.ADD_ITEM)
         assertThat(result).isSameAs(prompt)
     }
 
@@ -82,13 +80,13 @@ class ItemHandlerTest {
         `when`(messageFactory.createMessageWithItemManagementKeyboard("456", MessageText.SORRY))
             .thenReturn(sorryMessage)
         doThrow(IllegalStateException("Item is already in buffer"))
-            .`when`(itemService).addItemInBuffer(123L, update)
+            .`when`(itemService).addItem(eq(123L), eq(update), any())
 
         val result = handler.handle(update)
 
         verify(currentSectionService).getCurrentSectionName(123L)
-        verify(itemService).addItemInBuffer(123L, update)
-        verify(stateService, never()).updateState(123L, State.ADD_INFORMATION)
+        verify(itemService).addItem(eq(123L), eq(update), any())
+        verify(stateService, never()).updateState(123L, State.ADD_ITEM)
         verify(messageFactory).createMessageWithItemManagementKeyboard("456", MessageText.SORRY)
         verify(messageFactory, never()).createEnterTitleItemManagementLevel(anyString())
         assertThat(result).isSameAs(sorryMessage)
@@ -108,7 +106,7 @@ class ItemHandlerTest {
 
         verify(telegramClient).execute(cancelMessage)
         verify(telegramClient).execute(selectMessage)
-        verify(itemService, never()).addItemInBuffer(anyLong(), any())
+        verify(itemService, never()).addItem(anyLong(), any(), any())
         verify(messageFactory, never()).createEnterTitleItemManagementLevel(anyString())
         assertThat(result).isNull()
     }
@@ -117,15 +115,15 @@ class ItemHandlerTest {
     fun `should save item without checking section when another action is active`() {
         val update = createUpdate("item")
         val prompt = SendMessage.builder().chatId("456").text("Enter title").build()
-        `when`(stateService.loadCurrentState(123L)).thenReturn(ActionState(123L, State.ADD_INFORMATION))
-        `when`(itemService.addItemInBuffer(123L, update)).thenReturn(true)
+        `when`(stateService.loadCurrentState(123L)).thenReturn(ActionState(123L, State.ADD_ITEM))
+        `when`(itemService.addItem(eq(123L), eq(update), any())).thenReturn(true)
         `when`(messageFactory.createEnterTitleItemManagementLevel("456")).thenReturn(prompt)
 
         val result = handler.handle(update)
 
         verifyNoInteractions(currentSectionService)
-        verify(itemService).addItemInBuffer(123L, update)
-        verify(stateService, never()).updateState(123L, State.ADD_INFORMATION)
+        verify(itemService).addItem(eq(123L), eq(update), any())
+        verify(stateService, never()).updateState(123L, State.ADD_ITEM)
         assertThat(result).isSameAs(prompt)
     }
 

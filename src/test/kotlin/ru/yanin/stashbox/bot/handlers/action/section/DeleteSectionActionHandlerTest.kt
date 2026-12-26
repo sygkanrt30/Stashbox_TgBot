@@ -40,7 +40,12 @@ class DeleteSectionActionHandlerTest {
         val text = Action.DELETE_SECTION.txt
         val update = createUpdate(userId, chatId, text)
         val message = createEnterMessage(chatId.toString())
-        `when`(messageFactory.createEnterTitleMessage(chatId.toString())).thenReturn(message)
+        `when`(
+            messageFactory.createMessageWithCanselReplyKeyboard(
+                chatId.toString(),
+                MessageText.ENTER_SECTION_NAME.value,
+            ),
+        ).thenReturn(message)
 
         val result = deleteSectionActionHandler.handle(update)
 
@@ -59,7 +64,10 @@ class DeleteSectionActionHandlerTest {
 
         assertThatThrownBy { deleteSectionActionHandler.handle(update) }
             .isInstanceOf(RuntimeException::class.java)
-        verify(messageFactory, never()).createEnterTitleMessage(chatId.toString())
+        verify(messageFactory, never()).createMessageWithCanselReplyKeyboard(
+            chatId.toString(),
+            MessageText.ENTER_SECTION_NAME.value,
+        )
     }
 
     private fun createUpdate(userId: Long, chatId: Long, text: String): Update {

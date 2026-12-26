@@ -51,7 +51,6 @@ class ChooseSectionActionHandler(
                 currentSectionName,
             ),
         )
-        val answer = AnswerCallbackQuery(callbackQuery.id)
-        return answer
+        return AnswerCallbackQuery(callbackQuery.id)
     }
 }

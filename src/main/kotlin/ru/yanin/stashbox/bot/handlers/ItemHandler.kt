@@ -8,8 +8,7 @@ import org.telegram.telegrambots.meta.api.objects.Update
 import org.telegram.telegrambots.meta.generics.TelegramClient
 import ru.yanin.stashbox.bot.message.MessageText
 import ru.yanin.stashbox.bot.message.utils.MessageFactory
-import ru.yanin.stashbox.service.item.ItemService
-import ru.yanin.stashbox.service.item.scheduler.PendingItemScheduler
+import ru.yanin.stashbox.service.item.ItemCreationService
 import ru.yanin.stashbox.service.section.CurrentSectionService
 import ru.yanin.stashbox.service.state.State
 import ru.yanin.stashbox.service.state.StateService
@@ -20,8 +19,7 @@ class ItemHandler(
     private val messageFactory: MessageFactory,
     private val currentSectionService: CurrentSectionService,
     private val telegramClient: TelegramClient,
-    private val itemService: ItemService,
-    private val pendingItemScheduler: PendingItemScheduler,
+    private val itemService: ItemCreationService,
     @Value($$"${validation.title.lenght.max}") private val titleMaxLength: Int,
 ) : TelegramUpdateHandler {
     companion object {
@@ -78,12 +76,12 @@ class ItemHandler(
         val chatId = message.chatId.toString()
         val userId = message.from.id
 
-        val isNewPendingItem = itemService.addItemInBuffer(userId, update)
+        val isNewPendingItem = itemService.addItem(userId, update) {
+            telegramClient.execute(messageFactory.createEnterTitleItemManagementLevel(chatId))
+        }
         updateStateWhenStartingFromIdle(userId, isIdle)
 
-        val mediaGroupId = message.mediaGroupId
-        if (mediaGroupId != null) {
-            scheduleAlbumQuietTimer(userId, mediaGroupId, chatId)
+        if (message.mediaGroupId != null) {
             return null
         }
 
@@ -96,21 +94,7 @@ class ItemHandler(
 
     private fun updateStateWhenStartingFromIdle(userId: Long, isIdle: Boolean) {
         if (isIdle) {
-            stateService.updateState(userId, State.ADD_INFORMATION)
-        }
-    }
-
-    private fun scheduleAlbumQuietTimer(userId: Long, mediaGroupId: String, chatId: String) {
-        pendingItemScheduler.schedule(userId, mediaGroupId) {
-            try {
-                val itemIsStillWaitingForTitle =
-                    itemService.hasPendingItem(userId) && !itemService.saveItemIfTitleAlreadyAdded(userId)
-                if (itemIsStillWaitingForTitle) {
-                    telegramClient.execute(messageFactory.createEnterTitleItemManagementLevel(chatId))
-                }
-            } catch (e: Exception) {
-                log.error("Failed to process pending album for userId={}", userId, e)
-            }
+            stateService.updateState(userId, State.ADD_ITEM)
         }
     }
 }

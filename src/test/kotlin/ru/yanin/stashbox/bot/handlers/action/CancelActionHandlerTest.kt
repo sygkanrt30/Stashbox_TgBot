@@ -14,7 +14,7 @@ import org.telegram.telegrambots.meta.api.objects.message.Message
 import org.telegram.telegrambots.meta.generics.TelegramClient
 import ru.yanin.stashbox.bot.message.utils.MessageFactory
 import ru.yanin.stashbox.domain.ActionState
-import ru.yanin.stashbox.service.item.ItemService
+import ru.yanin.stashbox.service.item.ItemCreationService
 import ru.yanin.stashbox.service.state.State
 import ru.yanin.stashbox.service.state.StateService
 import kotlin.test.Test
@@ -25,7 +25,7 @@ class CancelActionHandlerTest {
     private val chatId = 456L
     private lateinit var stateService: StateService
     private lateinit var telegramClient: TelegramClient
-    private lateinit var itemService: ItemService
+    private lateinit var itemService: ItemCreationService
     private lateinit var messageFactory: MessageFactory
     private lateinit var handler: CancelActionHandler
 
@@ -33,7 +33,7 @@ class CancelActionHandlerTest {
     fun setup() {
         stateService = mock(StateService::class.java)
         telegramClient = mock(TelegramClient::class.java)
-        itemService = mock(ItemService::class.java)
+        itemService = mock(ItemCreationService::class.java)
         messageFactory = mock(MessageFactory::class.java)
         handler = CancelActionHandler(stateService, telegramClient, itemService, messageFactory)
     }
@@ -84,7 +84,7 @@ class CancelActionHandlerTest {
     @Test
     fun `should return item management cancel message for item state`() {
         val cancelMessage = mock(BotApiMethod::class.java)
-        `when`(stateService.loadCurrentState(userId)).thenReturn(ActionState(userId, State.ADD_INFORMATION))
+        `when`(stateService.loadCurrentState(userId)).thenReturn(ActionState(userId, State.ADD_ITEM))
         `when`(messageFactory.createCancelSuccessMessageInItemManagementLevel(chatId.toString()))
             .thenReturn(cancelMessage)
 
@@ -92,7 +92,7 @@ class CancelActionHandlerTest {
 
         assertThat(result).isSameAs(cancelMessage)
         verify(stateService).reset(userId)
-        verify(itemService).resetBufferForUser(userId)
+        verify(itemService).cancel(userId)
         verify(messageFactory, never()).createCancelSuccessMessageInSectionManagementLevel(anyString())
         verify(messageFactory, never()).createSelectSectionMessage(anyString(), anyLong())
         verifyNoInteractions(telegramClient)

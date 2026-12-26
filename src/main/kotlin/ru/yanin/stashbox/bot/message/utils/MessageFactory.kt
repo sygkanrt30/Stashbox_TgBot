@@ -5,6 +5,7 @@ import org.telegram.telegrambots.meta.api.methods.botapimethods.BotApiMethod
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage
 import ru.yanin.stashbox.bot.keyboard.common.CommonKeyboard
 import ru.yanin.stashbox.bot.keyboard.current_section.CurrentSectionKeyboard
+import ru.yanin.stashbox.bot.keyboard.current_section.GetByTypeWayKeyboard
 import ru.yanin.stashbox.bot.keyboard.section_managment.SectionManagementKeyboard
 import ru.yanin.stashbox.bot.message.MessageText
 
@@ -13,6 +14,7 @@ class MessageFactory(
     private val sectionManagementKeyboard: SectionManagementKeyboard,
     private val currentSectionKeyboard: CurrentSectionKeyboard,
     private val commonKeyboard: CommonKeyboard,
+    private val getByTypeWayKeyboard: GetByTypeWayKeyboard,
 ) {
     fun createFirstHiMessage(chatId: String): BotApiMethod<*> = getSampleOfMessage(chatId)
         .text(MessageText.HI.value)
@@ -59,19 +61,27 @@ class MessageFactory(
             .build()
 
     fun createMessageWithItemManagementKeyboard(chatId: String, text: MessageText): BotApiMethod<*> =
+        createMessageWithItemManagementKeyboard(chatId, text.value)
+
+    fun createMessageWithItemManagementKeyboard(chatId: String, text: String): BotApiMethod<*> =
         getSampleOfMessage(chatId)
-            .text(text.value)
+            .text(text)
             .replyMarkup(currentSectionKeyboard.getReplyKeyboard())
             .build()
 
-    fun createEnterTitleMessage(chatId: String): BotApiMethod<*> = getSampleOfMessage(chatId)
-        .text(MessageText.ENTER_SECTION_NAME.value)
+    fun createMessageWithCanselReplyKeyboard(chatId: String, text: String): BotApiMethod<*> = getSampleOfMessage(chatId)
+        .text(text)
         .replyMarkup(commonKeyboard.getCanselReplyKeyboard())
         .build()
 
-    fun createEnterItemMessage(chatId: String): BotApiMethod<*> = getSampleOfMessage(chatId)
-        .text(MessageText.ENTER_ITEM.value)
-        .replyMarkup(commonKeyboard.getCanselReplyKeyboard())
+    fun createChooseContentTypeMessage(chatId: String, userId: Long): BotApiMethod<*> = getSampleOfMessage(chatId)
+        .text(MessageText.ALL_CONTENT_TYPE_IN_STORAGE.value)
+        .replyMarkup(getByTypeWayKeyboard.getInlineContentTypeKeyboard(userId))
+        .build()
+
+    fun createChooseMediaTypeMessage(chatId: String, userId: Long): BotApiMethod<*> = getSampleOfMessage(chatId)
+        .text(MessageText.ALL_MEDIA_TYPE_IN_STORAGE.value)
+        .replyMarkup(getByTypeWayKeyboard.getInlineMediaTypeKeyboard(userId))
         .build()
 
     fun createYesOrCanselMessage(chatId: String): BotApiMethod<*> = getSampleOfMessage(chatId)
@@ -82,6 +92,10 @@ class MessageFactory(
     fun createChosenSectionMessage(chatId: String, sectionName: String): BotApiMethod<*> = getSampleOfMessage(chatId)
         .text(MessageText.CHOSEN_SECTION.value.replace("**", sectionName))
         .replyMarkup(currentSectionKeyboard.getReplyKeyboard())
+        .build()
+
+    fun createTextItemMessage(chatId: String, text: String): BotApiMethod<*> = getSampleOfMessage(chatId)
+        .text(text)
         .build()
 
     private fun getSampleOfMessage(chatId: String): SendMessage.SendMessageBuilder<*, *> = SendMessage.builder()
