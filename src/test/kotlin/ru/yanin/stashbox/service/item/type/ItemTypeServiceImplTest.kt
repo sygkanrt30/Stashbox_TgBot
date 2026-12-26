@@ -31,7 +31,7 @@ class ItemTypeServiceImplTest {
         `when`(currentSectionService.getCurrentSection(USER_ID)).thenReturn(section)
         `when`(itemRepository.findAllContentTypeSectionId(section.id)).thenReturn(types)
 
-        val result = service.getAllContentTypeExists(USER_ID)
+        val result = service.getAllContentTypesExists(USER_ID)
 
         assertThat(result).isEqualTo(types)
         verify(currentSectionService).getCurrentSection(USER_ID)
@@ -45,7 +45,7 @@ class ItemTypeServiceImplTest {
         `when`(currentSectionService.getCurrentSection(USER_ID)).thenReturn(section)
         `when`(itemRepository.findAllContentTypeSectionId(section.id)).thenReturn(emptyList())
 
-        val result = service.getAllContentTypeExists(USER_ID)
+        val result = service.getAllContentTypesExists(USER_ID)
 
         assertThat(result).isEmpty()
         verify(currentSectionService).getCurrentSection(USER_ID)
@@ -57,7 +57,7 @@ class ItemTypeServiceImplTest {
     fun `returns empty list without querying items when current section cannot be found`() {
         `when`(currentSectionService.getCurrentSection(USER_ID)).thenThrow(IllegalStateException("No current section"))
 
-        val result = service.getAllContentTypeExists(USER_ID)
+        val result = service.getAllContentTypesExists(USER_ID)
 
         assertThat(result).isEmpty()
         verify(currentSectionService).getCurrentSection(USER_ID)

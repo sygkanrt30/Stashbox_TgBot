@@ -61,8 +61,11 @@ class MessageFactory(
             .build()
 
     fun createMessageWithItemManagementKeyboard(chatId: String, text: MessageText): BotApiMethod<*> =
+        createMessageWithItemManagementKeyboard(chatId, text.value)
+
+    fun createMessageWithItemManagementKeyboard(chatId: String, text: String): BotApiMethod<*> =
         getSampleOfMessage(chatId)
-            .text(text.value)
+            .text(text)
             .replyMarkup(currentSectionKeyboard.getReplyKeyboard())
             .build()
 
@@ -73,7 +76,12 @@ class MessageFactory(
 
     fun createChooseContentTypeMessage(chatId: String, userId: Long): BotApiMethod<*> = getSampleOfMessage(chatId)
         .text(MessageText.ALL_CONTENT_TYPE_IN_STORAGE.value)
-        .replyMarkup(getByTypeWayKeyboard.getInlineKeyboard(userId))
+        .replyMarkup(getByTypeWayKeyboard.getInlineContentTypeKeyboard(userId))
+        .build()
+
+    fun createChooseMediaTypeMessage(chatId: String, userId: Long): BotApiMethod<*> = getSampleOfMessage(chatId)
+        .text(MessageText.ALL_MEDIA_TYPE_IN_STORAGE.value)
+        .replyMarkup(getByTypeWayKeyboard.getInlineMediaTypeKeyboard(userId))
         .build()
 
     fun createYesOrCanselMessage(chatId: String): BotApiMethod<*> = getSampleOfMessage(chatId)
@@ -84,6 +92,10 @@ class MessageFactory(
     fun createChosenSectionMessage(chatId: String, sectionName: String): BotApiMethod<*> = getSampleOfMessage(chatId)
         .text(MessageText.CHOSEN_SECTION.value.replace("**", sectionName))
         .replyMarkup(currentSectionKeyboard.getReplyKeyboard())
+        .build()
+
+    fun createTextItemMessage(chatId: String, text: String): BotApiMethod<*> = getSampleOfMessage(chatId)
+        .text(text)
         .build()
 
     private fun getSampleOfMessage(chatId: String): SendMessage.SendMessageBuilder<*, *> = SendMessage.builder()

@@ -14,4 +14,9 @@ interface ItemRepository : JpaRepository<Item, UUID> {
     fun findAllContentTypeSectionId(
         @Param("sectionId") sectionId: UUID,
     ): List<ContentType>
+
+    fun findAllBySectionIdAndContentType(
+        @Param("section_id") sectionId: UUID,
+        contentType: ContentType,
+    ): List<Item>
 }

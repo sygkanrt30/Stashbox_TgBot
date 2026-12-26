@@ -11,13 +11,13 @@ import ru.yanin.stashbox.service.section.CurrentSectionService
 class ItemTypeServiceImpl(
     private val itemRepository: ItemRepository,
     private val currentSectionService: CurrentSectionService,
-) : ItemContentTypeService {
+) : ItemTypesService {
     private companion object {
         private val log = LoggerFactory.getLogger(ItemTypeServiceImpl::class.java)
     }
 
     @Transactional(readOnly = true)
-    override fun getAllContentTypeExists(userId: Long): List<ContentType> {
+    override fun getAllContentTypesExists(userId: Long): List<ContentType> {
         val currentSection = try {
             currentSectionService.getCurrentSection(userId)
         } catch (e: IllegalStateException) {

@@ -24,6 +24,38 @@ class ItemRepositoryTest(
     @Autowired private val entityManager: EntityManager,
 ) : AbstractDbIntegrationTest() {
     @Test
+    fun `findAllBySectionIdAndContentType returns only matching items`() {
+        val section = createSection()
+        val otherSection = sectionRepository.saveAndFlush(Section(title = "other", user = section.user))
+        val first = Item(section = section, contentType = ContentType.TEXT, bodyText = "First")
+        val second = Item(section = section, contentType = ContentType.TEXT, bodyText = "Second")
+        repository.saveAllAndFlush(
+            listOf(
+                first,
+                second,
+                Item(section = section, contentType = ContentType.LINK),
+                Item(section = otherSection, contentType = ContentType.TEXT),
+            ),
+        )
+        entityManager.clear()
+
+        val items = repository.findAllBySectionIdAndContentType(section.id, ContentType.TEXT)
+
+        assertThat(items.map { it.id }).containsExactlyInAnyOrder(first.id, second.id)
+        assertThat(items.map { it.bodyText }).containsExactlyInAnyOrder("First", "Second")
+    }
+
+    @Test
+    fun `findAllBySectionIdAndContentType returns empty list without matches`() {
+        val section = createSection()
+        repository.saveAndFlush(Item(section = section, contentType = ContentType.TEXT))
+        entityManager.clear()
+
+        assertThat(repository.findAllBySectionIdAndContentType(section.id, ContentType.LINK)).isEmpty()
+        assertThat(repository.findAllBySectionIdAndContentType(UUID.randomUUID(), ContentType.TEXT)).isEmpty()
+    }
+
+    @Test
     fun `findAllContentTypeSectionId should return distinct types for the given section`() {
         val section = createSection()
         val otherSection = sectionRepository.saveAndFlush(Section(title = "other", user = section.user))

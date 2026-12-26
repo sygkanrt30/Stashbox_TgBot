@@ -4,19 +4,38 @@ import org.springframework.stereotype.Component
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardButton
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardRow
-import ru.yanin.stashbox.service.item.type.ItemContentTypeService
+import ru.yanin.stashbox.service.item.attachment.ItemAttachmentTypesService
+import ru.yanin.stashbox.service.item.type.ItemTypesService
 
 @Component
 class GetByTypeWayKeyboard(
-    private val itemContentTypeService: ItemContentTypeService,
+    private val itemTypesService: ItemTypesService,
+    private val itemAttachmentTypesService: ItemAttachmentTypesService,
 ) {
-    fun getInlineKeyboard(userId: Long): InlineKeyboardMarkup {
-        val buttons = itemContentTypeService.getAllContentTypeExists(userId).map { value ->
+    fun getInlineContentTypeKeyboard(userId: Long): InlineKeyboardMarkup {
+        val buttons = itemTypesService.getAllContentTypesExists(userId).map { value ->
             InlineKeyboardRow().apply {
                 add(
                     InlineKeyboardButton.builder()
                         .text(value.name.lowercase().replaceFirstChar { it.titlecase() })
                         .callbackData("contentType:$value")
+                        .build(),
+                )
+            }
+        }.toList()
+
+        return InlineKeyboardMarkup.builder()
+            .keyboard(buttons)
+            .build()
+    }
+
+    fun getInlineMediaTypeKeyboard(userId: Long): InlineKeyboardMarkup {
+        val buttons = itemAttachmentTypesService.getAllMediaTypesExists(userId).map { value ->
+            InlineKeyboardRow().apply {
+                add(
+                    InlineKeyboardButton.builder()
+                        .text(value.name.lowercase().replaceFirstChar { it.titlecase() })
+                        .callbackData("mediaType:$value")
                         .build(),
                 )
             }
