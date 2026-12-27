@@ -3,6 +3,8 @@ package ru.yanin.stashbox.bot.message.utils
 import org.springframework.stereotype.Component
 import org.telegram.telegrambots.meta.api.methods.botapimethods.BotApiMethod
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage
+import org.telegram.telegrambots.meta.api.methods.send.SendPhoto
+import org.telegram.telegrambots.meta.api.objects.InputFile
 import ru.yanin.stashbox.bot.keyboard.common.CommonKeyboard
 import ru.yanin.stashbox.bot.keyboard.current_section.CurrentSectionKeyboard
 import ru.yanin.stashbox.bot.keyboard.current_section.GetByTypeWayKeyboard
@@ -96,6 +98,12 @@ class MessageFactory(
 
     fun createTextItemMessage(chatId: String, text: String): BotApiMethod<*> = getSampleOfMessage(chatId)
         .text(text)
+        .build()
+
+    fun createArticleMessage(chatId: String, text: String, telegramFileId: String): SendPhoto = SendPhoto.builder()
+        .chatId(chatId)
+        .photo(InputFile(telegramFileId))
+        .apply { if (text.isNotEmpty()) caption(text) }
         .build()
 
     private fun getSampleOfMessage(chatId: String): SendMessage.SendMessageBuilder<*, *> = SendMessage.builder()

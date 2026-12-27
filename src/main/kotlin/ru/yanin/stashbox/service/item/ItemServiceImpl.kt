@@ -3,6 +3,7 @@ package ru.yanin.stashbox.service.item
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import ru.yanin.stashbox.domain.item.ContentType
+import ru.yanin.stashbox.domain.item.MediaType
 import ru.yanin.stashbox.dto.ItemTextContentTypeDto
 import ru.yanin.stashbox.repository.item.ItemRepository
 import ru.yanin.stashbox.service.section.CurrentSectionService
@@ -18,6 +19,18 @@ class ItemServiceImpl(
         return itemRepository.findAllBySectionIdAndContentType(
             contentType = contentType,
             sectionId = currentSection.id,
-        ).map { ItemTextContentTypeDto(id = it.id, text = it.bodyText!!, sectionId = currentSection.id) }
+        ).map { item ->
+            val photoId = if (contentType == ContentType.ARTICLE) {
+                item.attachments.firstOrNull { it.mediaType == MediaType.PHOTO }?.telegramFileId
+            } else {
+                null
+            }
+            ItemTextContentTypeDto(
+                id = item.id,
+                text = item.bodyText.orEmpty(),
+                sectionId = currentSection.id,
+                telegramFileId = photoId.orEmpty(),
+            )
+        }
     }
 }

@@ -28,7 +28,7 @@ class TextContentTypeStrategyTest {
 
     @Test
     fun `supports text link and article types only`() {
-        val supported = setOf(ContentType.TEXT, ContentType.LINK, ContentType.ARTICLE)
+        val supported = setOf(ContentType.TEXT, ContentType.LINK)
 
         ContentType.entries.forEach { contentType ->
             assertThat(strategy.supports(contentType)).describedAs("supports %s", contentType)
@@ -48,7 +48,7 @@ class TextContentTypeStrategyTest {
 
         val result = strategy.handle(ContentType.TEXT, USER_ID)
 
-        assertThat(result).isEqualTo(ItemsByContentTypeResponse(false, false, items))
+        assertThat(result).isEqualTo(ItemsByContentTypeResponse(items = items))
         verify(itemService).findAllByContentType(ContentType.TEXT, USER_ID)
         verifyNoMoreInteractions(itemService)
     }
@@ -59,7 +59,7 @@ class TextContentTypeStrategyTest {
 
         val result = strategy.handle(ContentType.LINK, USER_ID)
 
-        assertThat(result).isEqualTo(ItemsByContentTypeResponse(false, false, emptyList()))
+        assertThat(result).isEqualTo(ItemsByContentTypeResponse())
         verify(itemService).findAllByContentType(ContentType.LINK, USER_ID)
         verifyNoMoreInteractions(itemService)
     }
@@ -71,7 +71,7 @@ class TextContentTypeStrategyTest {
 
         val result = strategy.handle(ContentType.ARTICLE, USER_ID)
 
-        assertThat(result).isEqualTo(ItemsByContentTypeResponse(false, true, emptyList()))
+        assertThat(result).isEqualTo(ItemsByContentTypeResponse(withException = true))
         verify(itemService).findAllByContentType(ContentType.ARTICLE, USER_ID)
         verifyNoMoreInteractions(itemService)
     }

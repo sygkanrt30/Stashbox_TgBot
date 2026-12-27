@@ -13,6 +13,7 @@ import ru.yanin.stashbox.domain.item.ItemAttachment
 import ru.yanin.stashbox.domain.item.MediaType
 import ru.yanin.stashbox.service.item.DefaultTitleResolver
 import ru.yanin.stashbox.service.item.util.LinksPayloadMapper
+import ru.yanin.stashbox.service.item.util.MessageContentTypeResolver
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 
@@ -22,7 +23,8 @@ class PendingItemTitleHashMapBufferTest {
 
     @BeforeEach
     fun setUp() {
-        buffer = PendingItemTitleHashMapBuffer(DefaultTitleResolver(LinksPayloadMapper()))
+        val mapper = LinksPayloadMapper()
+        buffer = PendingItemTitleHashMapBuffer(DefaultTitleResolver(mapper), MessageContentTypeResolver(200, 120), mapper)
     }
 
     @Test
@@ -110,7 +112,7 @@ class PendingItemTitleHashMapBufferTest {
         assertThat(pendingItem.attachments.map { it.position }).containsExactly(1, 2, 3)
         assertThat(pendingItem.attachments.map { it.mediaGroupId }).containsOnly(groupId)
         assertThat(pendingItem.bodyText).isEqualTo("Album caption")
-        assertThat(pendingItem.contentType).isEqualTo(ContentType.MIXED)
+        assertThat(pendingItem.contentType).isEqualTo(ContentType.MEDIA)
     }
 
     @Test
@@ -196,7 +198,7 @@ class PendingItemTitleHashMapBufferTest {
                 user = User(id = userId, username = "test-user", languageCode = "ru"),
             ),
             bodyText = caption,
-            contentType = if (caption == null) ContentType.MEDIA else ContentType.MIXED,
+            contentType = ContentType.MEDIA,
         )
         item.addAttachment(
             ItemAttachment(

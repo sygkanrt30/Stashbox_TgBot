@@ -5,5 +5,4 @@ enum class ContentType {
     LINK,
     MEDIA,
     ARTICLE,
-    MIXED,
 }

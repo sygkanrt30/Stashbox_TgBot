@@ -24,6 +24,7 @@ enum class MessageText(
     EXIT("Exit from section"),
 
     SORRY("Sorry something went wrong"),
+    SAME_ITEM("The same item has already in storage"),
     CANCEL("The action has been cancelled"),
     SECTION_WITH_NAME_ALREADY_EXISTS("The section with this name already exists"),
     NO_SECTION_WITH_THIS_NAME("There is no such section"),

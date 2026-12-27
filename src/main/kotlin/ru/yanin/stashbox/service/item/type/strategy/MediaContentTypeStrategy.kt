@@ -6,8 +6,8 @@ import ru.yanin.stashbox.dto.ItemsByContentTypeResponse
 
 @Component
 class MediaContentTypeStrategy : ContentTypeStrategy {
-    override fun supports(contentType: ContentType): Boolean = contentType in listOf(ContentType.MEDIA, ContentType.MIXED)
+    override fun supports(contentType: ContentType): Boolean = contentType == ContentType.MEDIA
 
     override fun handle(contentType: ContentType, userId: Long): ItemsByContentTypeResponse =
-        ItemsByContentTypeResponse(true, withException = false, items = emptyList())
+        ItemsByContentTypeResponse(shouldSendMessageWithMediaType = true)
 }

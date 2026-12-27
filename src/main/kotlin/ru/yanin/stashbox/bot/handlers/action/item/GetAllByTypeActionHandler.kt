@@ -25,11 +25,13 @@ class GetAllByTypeActionHandler(
     override fun handle(update: Update): BotApiMethod<*> {
         val message = update.message
         stateService.updateState(message.from.id, State.GET_ITEMS_BY_TYPE)
+        val chatId = message.chatId.toString()
         telegramClient.execute(
-            messageFactory.createCancelSuccessMessageInSectionManagementLevel(
+            messageFactory.createMessageWithCanselReplyKeyboard(
+                chatId,
                 MessageText.CHOOSE_CONTENT_TYPE.value,
             ),
         )
-        return messageFactory.createChooseContentTypeMessage(message.chatId.toString(), message.from.id)
+        return messageFactory.createChooseContentTypeMessage(chatId, message.from.id)
     }
 }

@@ -13,7 +13,9 @@ import org.mockito.Mockito.verifyNoMoreInteractions
 import org.mockito.Mockito.`when`
 import org.telegram.telegrambots.meta.api.methods.botapimethods.BotApiMethod
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage
+import org.telegram.telegrambots.meta.api.methods.send.SendPhoto
 import org.telegram.telegrambots.meta.api.objects.CallbackQuery
+import org.telegram.telegrambots.meta.api.objects.InputFile
 import org.telegram.telegrambots.meta.api.objects.Update
 import org.telegram.telegrambots.meta.api.objects.User
 import org.telegram.telegrambots.meta.api.objects.message.Message
@@ -24,6 +26,7 @@ import ru.yanin.stashbox.domain.item.ContentType
 import ru.yanin.stashbox.dto.ItemTextContentTypeDto
 import ru.yanin.stashbox.dto.ItemsByContentTypeResponse
 import ru.yanin.stashbox.service.item.type.ActionWithContentTypeResolver
+import ru.yanin.stashbox.service.state.StateService
 import java.util.UUID
 
 @Tag("unit")
@@ -32,13 +35,15 @@ class ChooseContentTypeActionHandlerTest {
     private lateinit var telegramClient: TelegramClient
     private lateinit var resolver: ActionWithContentTypeResolver
     private lateinit var handler: ChooseContentTypeActionHandler
+    private lateinit var stateService: StateService
 
     @BeforeEach
     fun setUp() {
         messageFactory = mock(MessageFactory::class.java)
         telegramClient = mock(TelegramClient::class.java)
         resolver = mock(ActionWithContentTypeResolver::class.java)
-        handler = ChooseContentTypeActionHandler(messageFactory, telegramClient, resolver)
+        stateService = mock(StateService::class.java)
+        handler = ChooseContentTypeActionHandler(messageFactory, telegramClient, resolver, stateService)
     }
 
     @Test
@@ -56,15 +61,15 @@ class ChooseContentTypeActionHandlerTest {
         val cancel = message("cancel")
         val choose = message("choose")
         `when`(resolver.resolve(ContentType.MEDIA, USER_ID))
-            .thenReturn(ItemsByContentTypeResponse(true, false, emptyList()))
-        `when`(messageFactory.createCancelSuccessMessageInSectionManagementLevel(MessageText.CHOOSE_MEDIA_TYPE.value))
+            .thenReturn(ItemsByContentTypeResponse(shouldSendMessageWithMediaType = true))
+        `when`(messageFactory.createMessageWithCanselReplyKeyboard(CHAT_ID, (MessageText.CHOOSE_MEDIA_TYPE.value)))
             .thenReturn(cancel)
         `when`(messageFactory.createChooseMediaTypeMessage(CHAT_ID, USER_ID)).thenReturn(choose)
 
         assertThat(handler.handle(createUpdate("contentType:MEDIA"))).isSameAs(choose)
 
         verify(resolver).resolve(ContentType.MEDIA, USER_ID)
-        verify(messageFactory).createCancelSuccessMessageInSectionManagementLevel(MessageText.CHOOSE_MEDIA_TYPE.value)
+        verify(messageFactory).createMessageWithCanselReplyKeyboard(CHAT_ID, (MessageText.CHOOSE_MEDIA_TYPE.value))
         verify(telegramClient).execute(cancel)
         verify(messageFactory).createChooseMediaTypeMessage(CHAT_ID, USER_ID)
         verifyNoMoreInteractions(resolver, messageFactory, telegramClient)
@@ -74,7 +79,7 @@ class ChooseContentTypeActionHandlerTest {
     fun `handle returns sorry when resolver reports an exception even with items`() {
         val sorry = message("sorry")
         `when`(resolver.resolve(ContentType.TEXT, USER_ID))
-            .thenReturn(ItemsByContentTypeResponse(false, true, listOf(item("ignored"))))
+            .thenReturn(ItemsByContentTypeResponse(withException = true, items = listOf(item("ignored"))))
         `when`(messageFactory.createMessageWithItemManagementKeyboard(CHAT_ID, MessageText.SORRY))
             .thenReturn(sorry)
 
@@ -90,7 +95,7 @@ class ChooseContentTypeActionHandlerTest {
     fun `handle returns sorry when items are empty`() {
         val sorry = message("sorry")
         `when`(resolver.resolve(ContentType.LINK, USER_ID))
-            .thenReturn(ItemsByContentTypeResponse(false, false, emptyList()))
+            .thenReturn(ItemsByContentTypeResponse())
         `when`(messageFactory.createMessageWithItemManagementKeyboard(CHAT_ID, MessageText.SORRY))
             .thenReturn(sorry)
 
@@ -109,7 +114,7 @@ class ChooseContentTypeActionHandlerTest {
         val second = message("Second")
         val total = message("Total quantity 2")
         `when`(resolver.resolve(ContentType.TEXT, USER_ID))
-            .thenReturn(ItemsByContentTypeResponse(false, false, items))
+            .thenReturn(ItemsByContentTypeResponse(items = items))
         `when`(messageFactory.createTextItemMessage(CHAT_ID, "First")).thenReturn(first)
         `when`(messageFactory.createTextItemMessage(CHAT_ID, "Second")).thenReturn(second)
         `when`(messageFactory.createMessageWithItemManagementKeyboard(CHAT_ID, "Total quantity 2"))
@@ -125,6 +130,38 @@ class ChooseContentTypeActionHandlerTest {
         order.verify(telegramClient).execute(first)
         order.verify(telegramClient).execute(second)
         verifyNoMoreInteractions(resolver, messageFactory, telegramClient)
+    }
+
+    @Test
+    fun `handle sends article photo with caption`() {
+        val article = item("Article").copy(telegramFileId = "photo-id")
+        val photo = SendPhoto.builder().chatId(CHAT_ID).photo(InputFile("photo-id")).caption("Article").build()
+        `when`(resolver.resolve(ContentType.ARTICLE, USER_ID))
+            .thenReturn(ItemsByContentTypeResponse(isArticle = true, items = listOf(article)))
+        `when`(messageFactory.createArticleMessage(CHAT_ID, "Article", "photo-id")).thenReturn(photo)
+
+        handler.handle(createUpdate("contentType:ARTICLE"))
+
+        verify(telegramClient).execute(photo)
+        verify(messageFactory).createArticleMessage(CHAT_ID, "Article", "photo-id")
+    }
+
+    @Test
+    fun `handle sends long article text separately after photo`() {
+        val text = "a".repeat(1025)
+        val article = item(text).copy(telegramFileId = "photo-id")
+        val photo = SendPhoto.builder().chatId(CHAT_ID).photo(InputFile("photo-id")).build()
+        val textMessage = message(text)
+        `when`(resolver.resolve(ContentType.ARTICLE, USER_ID))
+            .thenReturn(ItemsByContentTypeResponse(isArticle = true, items = listOf(article)))
+        `when`(messageFactory.createArticleMessage(CHAT_ID, "", "photo-id")).thenReturn(photo)
+        `when`(messageFactory.createTextItemMessage(CHAT_ID, text)).thenReturn(textMessage)
+
+        handler.handle(createUpdate("contentType:ARTICLE"))
+
+        val order = inOrder(telegramClient)
+        order.verify(telegramClient).execute(photo)
+        order.verify(telegramClient).execute(textMessage)
     }
 
     @Test

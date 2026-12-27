@@ -1,14 +1,17 @@
 package ru.yanin.stashbox.service.item.buffer
 
 import org.springframework.stereotype.Component
-import ru.yanin.stashbox.domain.item.ContentType
 import ru.yanin.stashbox.domain.item.Item
 import ru.yanin.stashbox.service.item.DefaultTitleResolver
+import ru.yanin.stashbox.service.item.util.LinksPayloadMapper
+import ru.yanin.stashbox.service.item.util.MessageContentTypeResolver
 import java.util.concurrent.ConcurrentHashMap
 
 @Component
 class PendingItemTitleHashMapBuffer(
     private val defaultTitleResolver: DefaultTitleResolver,
+    private val contentTypeResolver: MessageContentTypeResolver,
+    private val linksPayloadMapper: LinksPayloadMapper,
 ) : PendingItemTitleBuffer {
     private val buffer = ConcurrentHashMap<Long, Item>()
 
@@ -110,10 +113,11 @@ class PendingItemTitleHashMapBuffer(
     }
 
     private fun updateContentType(pendingItem: Item) {
-        pendingItem.contentType = if (pendingItem.bodyText.isNullOrBlank()) {
-            ContentType.MEDIA
-        } else {
-            ContentType.MIXED
-        }
+        val links = pendingItem.bodyText?.let { linksPayloadMapper.linksFromPayload(pendingItem.payload, it) }.orEmpty()
+        pendingItem.contentType = contentTypeResolver.resolve(
+            pendingItem.bodyText,
+            links,
+            pendingItem.attachments.map { it.mediaType },
+        )
     }
 }

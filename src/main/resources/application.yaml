@@ -51,6 +51,8 @@ item:
     quiet-period: 700ms
   link:
     max-caption-length: ${ITEM_LINK_MAX_CAPTION_LENGTH:200}
+  article:
+    min-text-length: ${ITEM_ARTICLE_MIN_TEXT_LENGTH:120}
 
 request:
   mapping:

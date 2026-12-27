@@ -20,7 +20,7 @@ class ActionWithContentTypeResolverTest {
         val unsupported = mock(ContentTypeStrategy::class.java)
         val supported = mock(ContentTypeStrategy::class.java)
         val later = mock(ContentTypeStrategy::class.java)
-        val response = ItemsByContentTypeResponse(false, false, emptyList())
+        val response = ItemsByContentTypeResponse()
         `when`(unsupported.supports(ContentType.TEXT)).thenReturn(false)
         `when`(supported.supports(ContentType.TEXT)).thenReturn(true)
         `when`(supported.handle(ContentType.TEXT, USER_ID)).thenReturn(response)

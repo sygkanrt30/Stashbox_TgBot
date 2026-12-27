@@ -14,6 +14,8 @@ import ru.yanin.stashbox.domain.Section
 import ru.yanin.stashbox.domain.User
 import ru.yanin.stashbox.domain.item.ContentType
 import ru.yanin.stashbox.domain.item.Item
+import ru.yanin.stashbox.domain.item.ItemAttachment
+import ru.yanin.stashbox.domain.item.MediaType
 import ru.yanin.stashbox.dto.ItemTextContentTypeDto
 import ru.yanin.stashbox.repository.item.ItemRepository
 import ru.yanin.stashbox.service.section.CurrentSectionService
@@ -50,6 +52,20 @@ class ItemServiceImplTest {
         verify(currentSectionService).getCurrentSection(USER_ID)
         verify(itemRepository).findAllBySectionIdAndContentType(section.id, ContentType.TEXT)
         verifyNoMoreInteractions(currentSectionService, itemRepository)
+    }
+
+    @Test
+    fun `maps article photo file id`() {
+        val section = createSection()
+        val article = Item(section = section, contentType = ContentType.ARTICLE, bodyText = "Article")
+        article.addAttachment(ItemAttachment(position = 1, mediaType = MediaType.PHOTO, telegramFileId = "photo-id"))
+        `when`(currentSectionService.getCurrentSection(USER_ID)).thenReturn(section)
+        `when`(itemRepository.findAllBySectionIdAndContentType(section.id, ContentType.ARTICLE))
+            .thenReturn(listOf(article))
+
+        assertThat(service.findAllByContentType(ContentType.ARTICLE, USER_ID)).containsExactly(
+            ItemTextContentTypeDto(article.id, section.id, "Article", "photo-id"),
+        )
     }
 
     @Test

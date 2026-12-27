@@ -14,19 +14,16 @@ class TextContentTypeStrategy(
         private val log = LoggerFactory.getLogger(TextContentTypeStrategy::class.java)
     }
 
-    override fun supports(contentType: ContentType): Boolean = contentType !in listOf(ContentType.MEDIA, ContentType.MIXED)
+    override fun supports(contentType: ContentType): Boolean =
+        contentType in setOf(ContentType.TEXT, ContentType.LINK)
 
     override fun handle(contentType: ContentType, userId: Long): ItemsByContentTypeResponse {
         val items = try {
             itemService.findAllByContentType(contentType, userId)
         } catch (e: Exception) {
             log.error("Error during getting items by $contentType for user with id=$userId", e)
-            return ItemsByContentTypeResponse(
-                shouldSendMessageWithMediaType = false,
-                withException = true,
-                items = emptyList(),
-            )
+            return ItemsByContentTypeResponse(withException = true)
         }
-        return ItemsByContentTypeResponse(shouldSendMessageWithMediaType = false, withException = false, items = items)
+        return ItemsByContentTypeResponse(items = items)
     }
 }

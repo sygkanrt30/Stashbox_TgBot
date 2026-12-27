@@ -24,7 +24,7 @@ class DefaultTitleResolverTest {
     @Test
     fun `uses first caption line for photo or video`() {
         listOf(MediaType.PHOTO, MediaType.VIDEO).forEach { mediaType ->
-            val item = item(ContentType.MIXED, "Caption line\nmore")
+            val item = item(ContentType.MEDIA, "Caption line\nmore")
             item.addAttachment(ItemAttachment(position = 0, mediaType = mediaType))
             assertThat(resolver.resolve(item)).isEqualTo("Caption line")
         }
@@ -33,7 +33,7 @@ class DefaultTitleResolverTest {
     @Test
     fun `returns empty title for voice and video note`() {
         listOf(MediaType.VOICE, MediaType.VIDEO_NOTE).forEach { mediaType ->
-            val item = item(ContentType.MIXED, "Not a title")
+            val item = item(ContentType.MEDIA, "Not a title")
             item.addAttachment(ItemAttachment(position = 0, mediaType = mediaType))
             assertThat(resolver.resolve(item)).isEmpty()
         }
@@ -68,8 +68,8 @@ class DefaultTitleResolverTest {
     }
 
     @Test
-    fun `returns empty title for mixed content without photo or video attachments`() {
-        assertThat(resolver.resolve(item(ContentType.MIXED, "Voice caption"))).isEmpty()
+    fun `returns empty title for media without photo or video attachments`() {
+        assertThat(resolver.resolve(item(ContentType.MEDIA, "Voice caption"))).isEmpty()
     }
 
     private fun item(type: ContentType, body: String?) = Item(

@@ -6,10 +6,11 @@ import org.junit.jupiter.api.Test
 import org.telegram.telegrambots.meta.api.objects.MessageEntity
 import org.telegram.telegrambots.meta.api.objects.message.Message
 import ru.yanin.stashbox.domain.item.ContentType
+import ru.yanin.stashbox.domain.item.MediaType
 
 @Tag("unit")
 class MessageContentTypeResolverTest {
-    private val resolver = MessageContentTypeResolver(maxLinkCaptionLength = 200)
+    private val resolver = MessageContentTypeResolver(maxLinkCaptionLength = 200, minArticleTextLength = 120)
     private val linkExtractor = TelegramMessageLinkExtractor()
 
     @Test
@@ -47,7 +48,7 @@ class MessageContentTypeResolverTest {
             .build()
 
         val links = linkExtractor.extract(message, label)
-        val result = resolver.resolve(label, links, hasAttachments = false)
+        val result = resolver.resolve(label, links, emptyList())
 
         assertThat(result).isEqualTo(ContentType.LINK)
         assertThat(links).hasSize(1)
@@ -74,15 +75,59 @@ class MessageContentTypeResolverTest {
     }
 
     @Test
-    fun `classifies media and media with caption separately`() {
+    fun `classifies photos and videos with or without short captions`() {
         val message = createMessage("Photo caption")
 
-        assertThat(resolve(message, null, hasAttachments = true)).isEqualTo(ContentType.MEDIA)
-        assertThat(resolve(message, message.text, hasAttachments = true)).isEqualTo(ContentType.MIXED)
+        for (media in listOf(MediaType.PHOTO, MediaType.VIDEO)) {
+            assertThat(resolver.resolve(null, emptyList(), listOf(media))).isEqualTo(ContentType.MEDIA)
+            assertThat(resolver.resolve(message.text, emptyList(), listOf(media))).isEqualTo(ContentType.MEDIA)
+        }
+    }
+
+    @Test
+    fun `classifies a single photo with structured text and a link as article`() {
+        val message = createMessage(
+            "The first paragraph explains how the application works.\n\n" +
+                "The second paragraph describes the problem and its solution.\n" +
+                "Read the article: https://example.com/article",
+        )
+        val links = linkExtractor.extract(message, message.text)
+        assertThat(resolver.resolve(message.text, links, listOf(MediaType.PHOTO))).isEqualTo(ContentType.ARTICLE)
+        assertThat(resolver.resolve(message.text, links, listOf(MediaType.VIDEO))).isEqualTo(ContentType.MEDIA)
+        assertThat(resolver.resolve(message.text, links, listOf(MediaType.PHOTO, MediaType.PHOTO)))
+            .isEqualTo(ContentType.MEDIA)
+    }
+
+    @Test
+    fun `keeps long photo captions without article structure as media`() {
+        val message = createMessage("A long caption. ".repeat(30) + "https://example.com/photo")
+        val links = linkExtractor.extract(message, message.text)
+        assertThat(resolver.resolve(message.text, links, listOf(MediaType.PHOTO))).isEqualTo(ContentType.MEDIA)
+    }
+
+    @Test
+    fun `keeps structured photo captions without a link as media`() {
+        val text = "The first paragraph describes the photo in detail.\n\n" +
+            "The second paragraph gives additional context for the photo."
+        assertThat(resolver.resolve(text, emptyList(), listOf(MediaType.PHOTO))).isEqualTo(ContentType.MEDIA)
+    }
+
+    @Test
+    fun `classifies mixed albums and other attachments`() {
+        assertThat(resolver.resolve(null, emptyList(), listOf(MediaType.PHOTO, MediaType.PHOTO)))
+            .isEqualTo(ContentType.MEDIA)
+        assertThat(resolver.resolve(null, emptyList(), listOf(MediaType.PHOTO, MediaType.VIDEO)))
+            .isEqualTo(ContentType.MEDIA)
+        assertThat(resolver.resolve("caption", emptyList(), listOf(MediaType.DOCUMENT)))
+            .isEqualTo(ContentType.MEDIA)
     }
 
     private fun resolve(message: Message, text: String?, hasAttachments: Boolean): ContentType =
-        resolver.resolve(text, text?.let { linkExtractor.extract(message, it) }.orEmpty(), hasAttachments)
+        resolver.resolve(
+            text,
+            text?.let { linkExtractor.extract(message, it) }.orEmpty(),
+            if (hasAttachments) listOf(MediaType.PHOTO) else emptyList(),
+        )
 
     private fun createMessage(text: String): Message = Message.builder()
         .messageId(1)

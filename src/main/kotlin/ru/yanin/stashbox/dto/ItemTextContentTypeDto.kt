@@ -6,4 +6,5 @@ data class ItemTextContentTypeDto(
     val id: UUID,
     val sectionId: UUID,
     val text: String,
+    val telegramFileId: String = "",
 )
