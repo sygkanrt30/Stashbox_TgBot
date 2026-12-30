@@ -9,6 +9,10 @@ enum class MessageText(
     ENTER_SECTION_NAME("Enter section name"),
     ADD_TITLE_FOR_ITEM("You can add title for item for quick search"),
     ENTER_ITEM("Enter something you want to save in the storage"),
+    ALL_CONTENT_TYPE_IN_STORAGE("All content types in your storage: "),
+    ALL_MEDIA_TYPE_IN_STORAGE("All media types in your storage: "),
+    CHOOSE_CONTENT_TYPE("Choose one of content types"),
+    CHOOSE_MEDIA_TYPE("Choose one of media types"),
     ITEM_SUCCESSFULLY_SAVED("Item successfully saved into the storage"),
     ENTER_YES_IF_SURE("Press \"✅ Yes, delete all\" to confirm deleting all sections"),
     CANCEL_SUCCESS("The action has been cancelled"),
@@ -20,6 +24,7 @@ enum class MessageText(
     EXIT("Exit from section"),
 
     SORRY("Sorry something went wrong"),
+    SAME_ITEM("The same item has already in storage"),
     CANCEL("The action has been cancelled"),
     SECTION_WITH_NAME_ALREADY_EXISTS("The section with this name already exists"),
     NO_SECTION_WITH_THIS_NAME("There is no such section"),

@@ -11,14 +11,13 @@ import org.telegram.telegrambots.meta.api.objects.message.Message
 import ru.yanin.stashbox.bot.handlers.action.Action
 import ru.yanin.stashbox.bot.message.MessageText
 import ru.yanin.stashbox.bot.message.utils.MessageFactory
-import ru.yanin.stashbox.service.item.ItemService
-import ru.yanin.stashbox.service.item.scheduler.PendingItemScheduler
+import ru.yanin.stashbox.service.item.ItemCreationService
+import ru.yanin.stashbox.service.item.TitleCompletion
 
 class SkipTitleForItemActionHandlerTest {
-    private val itemService = mock(ItemService::class.java)
-    private val scheduler = mock(PendingItemScheduler::class.java)
+    private val itemService = mock(ItemCreationService::class.java)
     private val messageFactory = mock(MessageFactory::class.java)
-    private val handler = SkipTitleForItemActionHandler(itemService, scheduler, messageFactory)
+    private val handler = SkipTitleForItemActionHandler(itemService, messageFactory)
 
     @Test
     fun `matches skip title action`() {
@@ -30,28 +29,24 @@ class SkipTitleForItemActionHandlerTest {
     fun `saves single item after assigning default title`() {
         val update = update(Action.SKIP_TITLE_FOR_ITEM.txt)
         val response = SendMessage.builder().chatId("10").text("saved").build()
-        `when`(itemService.setDefaultTitle(1L)).thenReturn(null)
-        `when`(itemService.saveItemIfTitleAlreadyAdded(1L)).thenReturn(true)
+        `when`(itemService.skipTitle(1L)).thenReturn(TitleCompletion.SAVED)
         `when`(messageFactory.createMessageWithItemManagementKeyboard("10", MessageText.ITEM_SUCCESSFULLY_SAVED))
             .thenReturn(response)
 
         assertThat(handler.handle(update)).isSameAs(response)
-        verify(itemService).setDefaultTitle(1L)
-        verify(itemService).saveItemIfTitleAlreadyAdded(1L)
-        verifyNoInteractions(scheduler)
+        verify(itemService).skipTitle(1L)
     }
 
     @Test
     fun `schedules album save after assigning default title`() {
         val update = update(Action.SKIP_TITLE_FOR_ITEM.txt)
-        `when`(itemService.setDefaultTitle(1L)).thenReturn("album-1")
+        `when`(itemService.skipTitle(1L)).thenReturn(TitleCompletion.WAITING_FOR_ALBUM)
         `when`(messageFactory.createMessageWithItemManagementKeyboard("10", MessageText.ITEM_SUCCESSFULLY_SAVED))
             .thenReturn(SendMessage.builder().chatId("10").text("saved").build())
 
         handler.handle(update)
 
-        verify(scheduler).schedule(eq(1L), eq("album-1"), any())
-        verify(itemService, never()).saveItemIfTitleAlreadyAdded(1L)
+        verify(itemService).skipTitle(1L)
     }
 
     private fun update(text: String): Update {

@@ -12,12 +12,12 @@ class CurrentSectionKeyboard {
         .keyboard(
             listOf(
                 KeyboardRow().apply {
-                    add(KeyboardButton(Action.ADD_INFORMATION.txt))
-                    add(KeyboardButton(Action.SEARCH_INFORMATION.txt))
+                    add(KeyboardButton(Action.ADD_ITEM.txt))
+                    add(KeyboardButton(Action.SEARCH_ITEMS.txt))
                 },
                 KeyboardRow().apply {
-                    add(KeyboardButton(Action.DELETE_INFORMATION.txt))
-                    add(KeyboardButton(Action.GET_ALL_INFORMATION.txt))
+                    add(KeyboardButton(Action.DELETE_ITEM.txt))
+                    add(KeyboardButton(Action.GET_ITEMS_BY_TYPE.txt))
                 },
                 KeyboardRow().apply {
                     add(KeyboardButton(Action.EXIT_SECTION.txt))

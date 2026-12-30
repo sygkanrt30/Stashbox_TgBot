@@ -5,6 +5,7 @@ import org.telegram.telegrambots.meta.api.methods.botapimethods.BotApiMethod
 import org.telegram.telegrambots.meta.api.objects.Update
 import ru.yanin.stashbox.bot.handlers.TelegramUpdateHandler
 import ru.yanin.stashbox.bot.handlers.action.Action
+import ru.yanin.stashbox.bot.message.MessageText
 import ru.yanin.stashbox.bot.message.utils.MessageFactory
 import ru.yanin.stashbox.service.state.State
 import ru.yanin.stashbox.service.state.StateService
@@ -17,11 +18,14 @@ class AddItemActionHandler(
     override fun canHandle(update: Update): Boolean =
         update.hasMessage() &&
             update.message.hasText() &&
-            update.message.text.trim() == Action.ADD_INFORMATION.txt
+            update.message.text.trim() == Action.ADD_ITEM.txt
 
     override fun handle(update: Update): BotApiMethod<*>? {
         val message = update.message
-        stateService.updateState(message.from.id, State.ADD_INFORMATION)
-        return messageFactory.createEnterItemMessage(message.chatId.toString())
+        stateService.updateState(message.from.id, State.ADD_ITEM)
+        return messageFactory.createMessageWithCanselReplyKeyboard(
+            message.chatId.toString(),
+            MessageText.ENTER_ITEM.value,
+        )
     }
 }

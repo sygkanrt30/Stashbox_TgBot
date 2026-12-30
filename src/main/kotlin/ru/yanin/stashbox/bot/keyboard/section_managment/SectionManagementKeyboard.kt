@@ -7,12 +7,14 @@ import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKe
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardRow
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.KeyboardButton
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.KeyboardRow
+import ru.yanin.stashbox.bot.config.telegram.TelegramCallbackPrefixes
 import ru.yanin.stashbox.bot.handlers.action.Action
 import ru.yanin.stashbox.service.section.SectionService
 
 @Component
 class SectionManagementKeyboard(
     private val sectionService: SectionService,
+    private val prefixes: TelegramCallbackPrefixes,
 ) {
     fun getInlineKeyboard(userId: Long): InlineKeyboardMarkup {
         val buttons = sectionService.loadAllSectionsByUserId(userId).map { (key, value) ->
@@ -20,7 +22,7 @@ class SectionManagementKeyboard(
                 add(
                     InlineKeyboardButton.builder()
                         .text("📂 $key")
-                        .callbackData("section:$value")
+                        .callbackData("${prefixes.sectionPrefix}$value")
                         .build(),
                 )
             }

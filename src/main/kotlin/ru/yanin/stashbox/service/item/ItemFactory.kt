@@ -28,7 +28,7 @@ class ItemFactory(
 
         val item = Item(
             section = currentSectionService.getCurrentSection(userId),
-            contentType = contentTypeResolver.resolve(bodyText, links, attachments.isNotEmpty()),
+            contentType = contentTypeResolver.resolve(bodyText, links, attachments.map { it.mediaType }),
             bodyText = bodyText,
             payload = linksPayloadMapper.linksToPayload(links),
         )

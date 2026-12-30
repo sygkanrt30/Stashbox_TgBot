@@ -21,7 +21,8 @@ class DefaultTitleResolver(
                     links = linksPayloadMapper.linksFromPayload(item.payload, it),
                 )
             }
-            ContentType.MIXED -> bodyText.takeIf { item.hasOnlyPhotoOrVideoAttachments() }
+            ContentType.MEDIA ->
+                bodyText.takeIf { item.hasOnlyPhotoOrVideoAttachments() }
             else -> null
         }
 

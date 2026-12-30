@@ -7,10 +7,16 @@ import org.telegram.telegrambots.meta.api.methods.updates.DeleteWebhook
 import org.telegram.telegrambots.meta.api.methods.updates.SetWebhook
 import org.telegram.telegrambots.meta.generics.TelegramClient
 import org.telegram.telegrambots.webhook.starter.SpringTelegramWebhookBot
+import ru.yanin.stashbox.bot.config.telegram.TelegramCallbackPrefixes
+import ru.yanin.stashbox.bot.config.telegram.TelegramMediaLimits
 import ru.yanin.stashbox.bot.routing.TelegramUpdateDispatcher
 
 @Configuration
-@EnableConfigurationProperties(TelegramConfig::class)
+@EnableConfigurationProperties(
+    TelegramConfig::class,
+    TelegramCallbackPrefixes::class,
+    TelegramMediaLimits::class,
+)
 class TelegramBotConfig {
     @Bean
     fun telegramWebhookBot(

@@ -9,10 +9,10 @@ enum class Action(
     DELETE_SECTION("🗑 Delete section"),
 
     // current section
-    ADD_INFORMATION("➕ Add item"),
-    SEARCH_INFORMATION("🔎 Search items"),
-    DELETE_INFORMATION("🗑 Delete item"),
-    GET_ALL_INFORMATION("📚 Get all by type"),
+    ADD_ITEM("➕ Add item"),
+    SEARCH_ITEMS("🔎 Search items"),
+    DELETE_ITEM("🗑 Delete item"),
+    GET_ITEMS_BY_TYPE("📚 Get items by type"),
     EXIT_SECTION("↩️ Exit section"),
 
     // item
