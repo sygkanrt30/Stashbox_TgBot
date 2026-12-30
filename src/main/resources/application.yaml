@@ -40,6 +40,14 @@ telegram:
   token: ${TELEGRAM_BOT_TOKEN}
   webhookBaseUrl: ${TELEGRAM_WEBHOOK_BASE_URL}
   webhookPath: ${TELEGRAM_WEBHOOK_PATH}
+  media:
+    caption-limit: 1024
+    group-limit: 10
+    message-limit: 4096
+  callbacks:
+    content-type-prefix: "contentType:"
+    media-type-prefix: "mediaType:"
+    section-prefix: "section:"
 
 validation:
   title:

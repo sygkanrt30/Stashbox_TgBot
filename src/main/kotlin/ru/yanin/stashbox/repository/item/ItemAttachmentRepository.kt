@@ -12,14 +12,14 @@ import java.util.UUID
 interface ItemAttachmentRepository : JpaRepository<ItemAttachment, UUID> {
     @Query(
         """
-        SELECT DISTINCT ia.media_type
-        FROM item_attachment AS ia
-        JOIN item i ON ia.item_id = i.id
-        WHERE i.section_id = :section_id
+        select distinct attachment.mediaType
+        from ItemAttachment attachment
+        join attachment.item item
+        where item.section.id = :sectionId
+          and item.contentType <> ru.yanin.stashbox.domain.item.ContentType.ARTICLE
     """,
-        nativeQuery = true,
     )
     fun findAllMediaTypeSectionId(
-        @Param("section_id") sectionId: String,
+        @Param("sectionId") sectionId: UUID,
     ): List<MediaType>
 }

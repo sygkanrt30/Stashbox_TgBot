@@ -5,12 +5,14 @@ import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import org.mockito.ArgumentMatchers.argThat
 import org.mockito.Mockito.inOrder
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.verify
 import org.mockito.Mockito.verifyNoInteractions
 import org.mockito.Mockito.verifyNoMoreInteractions
 import org.mockito.Mockito.`when`
+import org.telegram.telegrambots.meta.api.methods.AnswerCallbackQuery
 import org.telegram.telegrambots.meta.api.methods.botapimethods.BotApiMethod
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage
 import org.telegram.telegrambots.meta.api.methods.send.SendPhoto
@@ -20,6 +22,8 @@ import org.telegram.telegrambots.meta.api.objects.Update
 import org.telegram.telegrambots.meta.api.objects.User
 import org.telegram.telegrambots.meta.api.objects.message.Message
 import org.telegram.telegrambots.meta.generics.TelegramClient
+import ru.yanin.stashbox.bot.config.telegram.TelegramCallbackPrefixes
+import ru.yanin.stashbox.bot.config.telegram.TelegramMediaLimits
 import ru.yanin.stashbox.bot.message.MessageText
 import ru.yanin.stashbox.bot.message.utils.MessageFactory
 import ru.yanin.stashbox.domain.item.ContentType
@@ -43,7 +47,14 @@ class ChooseContentTypeActionHandlerTest {
         telegramClient = mock(TelegramClient::class.java)
         resolver = mock(ActionWithContentTypeResolver::class.java)
         stateService = mock(StateService::class.java)
-        handler = ChooseContentTypeActionHandler(messageFactory, telegramClient, resolver, stateService)
+        handler = ChooseContentTypeActionHandler(
+            messageFactory,
+            telegramClient,
+            resolver,
+            stateService,
+            TelegramCallbackPrefixes("contentType:", "mediaType:", "section:"),
+            TelegramMediaLimits(1024, 10, 4096),
+        )
     }
 
     @Test
@@ -72,6 +83,7 @@ class ChooseContentTypeActionHandlerTest {
         verify(messageFactory).createMessageWithCanselReplyKeyboard(CHAT_ID, (MessageText.CHOOSE_MEDIA_TYPE.value))
         verify(telegramClient).execute(cancel)
         verify(messageFactory).createChooseMediaTypeMessage(CHAT_ID, USER_ID)
+        verifyAcknowledged()
         verifyNoMoreInteractions(resolver, messageFactory, telegramClient)
     }
 
@@ -87,7 +99,8 @@ class ChooseContentTypeActionHandlerTest {
 
         verify(resolver).resolve(ContentType.TEXT, USER_ID)
         verify(messageFactory).createMessageWithItemManagementKeyboard(CHAT_ID, MessageText.SORRY)
-        verifyNoInteractions(telegramClient)
+        verifyAcknowledged()
+        verifyNoMoreInteractions(telegramClient)
         verifyNoMoreInteractions(resolver, messageFactory)
     }
 
@@ -103,7 +116,8 @@ class ChooseContentTypeActionHandlerTest {
 
         verify(resolver).resolve(ContentType.LINK, USER_ID)
         verify(messageFactory).createMessageWithItemManagementKeyboard(CHAT_ID, MessageText.SORRY)
-        verifyNoInteractions(telegramClient)
+        verifyAcknowledged()
+        verifyNoMoreInteractions(telegramClient)
         verifyNoMoreInteractions(resolver, messageFactory)
     }
 
@@ -129,6 +143,7 @@ class ChooseContentTypeActionHandlerTest {
         val order = inOrder(telegramClient)
         order.verify(telegramClient).execute(first)
         order.verify(telegramClient).execute(second)
+        verifyAcknowledged()
         verifyNoMoreInteractions(resolver, messageFactory, telegramClient)
     }
 
@@ -169,7 +184,8 @@ class ChooseContentTypeActionHandlerTest {
         assertThatThrownBy { handler.handle(createUpdate("contentType:UNKNOWN")) }
             .isInstanceOf(IllegalArgumentException::class.java)
 
-        verifyNoInteractions(resolver, messageFactory, telegramClient)
+        verifyAcknowledged()
+        verifyNoInteractions(resolver, messageFactory)
     }
 
     private fun createUpdate(data: String?): Update {
@@ -178,6 +194,7 @@ class ChooseContentTypeActionHandlerTest {
         val message = mock(Message::class.java)
         `when`(message.chatId).thenReturn(CHAT_ID.toLong())
         val callback = mock(CallbackQuery::class.java)
+        `when`(callback.id).thenReturn("callback-id")
         `when`(callback.data).thenReturn(data)
         `when`(callback.from).thenReturn(sender)
         `when`(callback.message).thenReturn(message)
@@ -186,6 +203,14 @@ class ChooseContentTypeActionHandlerTest {
 
     private fun item(text: String): TextItemDto =
         TextItemDto(UUID.randomUUID(), UUID.randomUUID(), text)
+
+    private fun verifyAcknowledged() {
+        verify(telegramClient).execute(
+            argThat<BotApiMethod<*>> {
+                it is AnswerCallbackQuery && it.callbackQueryId == "callback-id"
+            },
+        )
+    }
 
     private fun message(text: String): BotApiMethod<*> = SendMessage.builder().chatId(CHAT_ID).text(text).build()
 

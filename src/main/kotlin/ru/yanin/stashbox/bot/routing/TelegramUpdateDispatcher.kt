@@ -22,9 +22,9 @@ class TelegramUpdateDispatcher(
         for (filter in filterChain.getFiltersFor(resolvePath(update))) {
             if (!filter.filter(update)) {
                 log.debug(
-                    "The filter {} didn't allow message with id {} through",
+                    "The filter {} didn't allow update with message id {} through",
                     filter.javaClass.simpleName,
-                    update.message.messageId,
+                    update.message?.messageId ?: update.callbackQuery?.message?.messageId,
                 )
                 return null
             }

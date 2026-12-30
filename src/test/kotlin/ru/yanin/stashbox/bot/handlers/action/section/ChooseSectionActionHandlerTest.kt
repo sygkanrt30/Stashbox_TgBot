@@ -13,6 +13,7 @@ import org.telegram.telegrambots.meta.api.objects.Update
 import org.telegram.telegrambots.meta.api.objects.User
 import org.telegram.telegrambots.meta.api.objects.message.Message
 import org.telegram.telegrambots.meta.generics.TelegramClient
+import ru.yanin.stashbox.bot.config.telegram.TelegramCallbackPrefixes
 import ru.yanin.stashbox.bot.message.MessageText
 import ru.yanin.stashbox.bot.message.utils.MessageFactory
 import ru.yanin.stashbox.service.section.CurrentSectionService
@@ -30,7 +31,12 @@ class ChooseSectionActionHandlerTest {
         messageFactory = mock(MessageFactory::class.java)
         telegramClient = mock(TelegramClient::class.java)
         currentSectionService = mock(CurrentSectionService::class.java)
-        handler = ChooseSectionActionHandler(messageFactory, telegramClient, currentSectionService)
+        handler = ChooseSectionActionHandler(
+            messageFactory,
+            telegramClient,
+            currentSectionService,
+            TelegramCallbackPrefixes("contentType:", "mediaType:", "section:"),
+        )
     }
 
     @Test

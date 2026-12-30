@@ -35,11 +35,18 @@ class ItemAttachmentRepositoryTest(
         item.addAttachment(ItemAttachment(position = 3, mediaType = MediaType.VIDEO, telegramFileId = "video-1"))
         val otherItem = Item(section = other, contentType = ContentType.MEDIA)
         otherItem.addAttachment(ItemAttachment(position = 1, mediaType = MediaType.AUDIO, telegramFileId = "audio-1"))
-        itemRepository.saveAllAndFlush(listOf(item, otherItem))
+        val article = Item(section = section, contentType = ContentType.ARTICLE)
+        article.addAttachment(ItemAttachment(position = 1, mediaType = MediaType.PHOTO, telegramFileId = "article-photo"))
+        article.addAttachment(ItemAttachment(position = 2, mediaType = MediaType.DOCUMENT, telegramFileId = "article-doc"))
+        itemRepository.saveAllAndFlush(listOf(item, otherItem, article))
         entityManager.clear()
 
-        assertThat(repository.findAllMediaTypeSectionId(section.id.toString()))
+        assertThat(repository.findAllMediaTypeSectionId(section.id))
             .containsExactlyInAnyOrder(MediaType.PHOTO, MediaType.VIDEO)
+        val matchingItems = itemRepository.findItemsWithMediaType(section.id, MediaType.PHOTO)
+        assertThat(matchingItems.map { it.id }).containsExactly(item.id)
+        assertThat(matchingItems.single().attachments.map { it.mediaType })
+            .containsExactlyInAnyOrder(MediaType.PHOTO, MediaType.PHOTO, MediaType.VIDEO)
     }
 
     @Test
@@ -52,7 +59,7 @@ class ItemAttachmentRepositoryTest(
         itemRepository.saveAndFlush(item)
         entityManager.clear()
 
-        assertThat(repository.findAllMediaTypeSectionId(section.id.toString())).isEmpty()
-        assertThat(repository.findAllMediaTypeSectionId(UUID.randomUUID().toString())).isEmpty()
+        assertThat(repository.findAllMediaTypeSectionId(section.id)).isEmpty()
+        assertThat(repository.findAllMediaTypeSectionId(UUID.randomUUID())).isEmpty()
     }
 }
