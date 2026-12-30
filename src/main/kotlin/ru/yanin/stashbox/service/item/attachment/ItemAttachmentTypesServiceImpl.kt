@@ -25,6 +25,6 @@ class ItemAttachmentTypesServiceImpl(
             log.error("Can't find current section", e)
             return emptyList()
         }
-        return itemAttachmentRepository.findAllMediaTypeSectionId(currentSection.id.toString())
+        return itemAttachmentRepository.findAllMediaTypeSectionId(currentSection.id)
     }
 }

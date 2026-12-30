@@ -9,6 +9,7 @@ import ru.yanin.stashbox.bot.handlers.TelegramUpdateHandler
 import ru.yanin.stashbox.bot.message.MessageText
 import ru.yanin.stashbox.bot.message.utils.MessageFactory
 import ru.yanin.stashbox.domain.item.ContentType
+import ru.yanin.stashbox.dto.ItemsByContentTypeResponse
 import ru.yanin.stashbox.service.item.type.ActionWithContentTypeResolver
 import ru.yanin.stashbox.service.state.StateService
 
@@ -54,6 +55,19 @@ class ChooseContentTypeActionHandler(
             return messageFactory.createMessageWithItemManagementKeyboard(chatId, MessageText.SORRY)
         }
 
+        sendItems(itemsByContentTypeAnswer, chatId)
+        resetState(userId)
+
+        return messageFactory.createMessageWithItemManagementKeyboard(
+            chatId = chatId,
+            text = "Total quantity ${itemsByContentTypeAnswer.items.size}",
+        )
+    }
+
+    private fun sendItems(
+        itemsByContentTypeAnswer: ItemsByContentTypeResponse,
+        chatId: String,
+    ) {
         itemsByContentTypeAnswer.items.forEach { item ->
             if (itemsByContentTypeAnswer.isArticle && item.telegramFileId.isNotBlank()) {
                 val caption = item.text.takeIf { it.length <= PHOTO_CAPTION_LIMIT }.orEmpty()
@@ -65,12 +79,6 @@ class ChooseContentTypeActionHandler(
                 telegramClient.execute(messageFactory.createTextItemMessage(chatId, item.text))
             }
         }
-
-        resetState(userId)
-        return messageFactory.createMessageWithItemManagementKeyboard(
-            chatId = chatId,
-            text = "Total quantity ${itemsByContentTypeAnswer.items.size}",
-        )
     }
 
     private fun resetState(userId: Long) {

@@ -23,8 +23,8 @@ import org.telegram.telegrambots.meta.generics.TelegramClient
 import ru.yanin.stashbox.bot.message.MessageText
 import ru.yanin.stashbox.bot.message.utils.MessageFactory
 import ru.yanin.stashbox.domain.item.ContentType
-import ru.yanin.stashbox.dto.ItemTextContentTypeDto
 import ru.yanin.stashbox.dto.ItemsByContentTypeResponse
+import ru.yanin.stashbox.dto.TextItemDto
 import ru.yanin.stashbox.service.item.type.ActionWithContentTypeResolver
 import ru.yanin.stashbox.service.state.StateService
 import java.util.UUID
@@ -184,8 +184,8 @@ class ChooseContentTypeActionHandlerTest {
         return Update().apply { callbackQuery = callback }
     }
 
-    private fun item(text: String): ItemTextContentTypeDto =
-        ItemTextContentTypeDto(UUID.randomUUID(), UUID.randomUUID(), text)
+    private fun item(text: String): TextItemDto =
+        TextItemDto(UUID.randomUUID(), UUID.randomUUID(), text)
 
     private fun message(text: String): BotApiMethod<*> = SendMessage.builder().chatId(CHAT_ID).text(text).build()
 

@@ -16,7 +16,7 @@ import ru.yanin.stashbox.domain.item.ContentType
 import ru.yanin.stashbox.domain.item.Item
 import ru.yanin.stashbox.domain.item.ItemAttachment
 import ru.yanin.stashbox.domain.item.MediaType
-import ru.yanin.stashbox.dto.ItemTextContentTypeDto
+import ru.yanin.stashbox.dto.TextItemDto
 import ru.yanin.stashbox.repository.item.ItemRepository
 import ru.yanin.stashbox.service.section.CurrentSectionService
 import java.util.UUID
@@ -46,8 +46,8 @@ class ItemServiceImplTest {
         val result = service.findAllByContentType(ContentType.TEXT, USER_ID)
 
         assertThat(result).containsExactly(
-            ItemTextContentTypeDto(first.id, section.id, "First"),
-            ItemTextContentTypeDto(second.id, section.id, "Second"),
+            TextItemDto(first.id, section.id, "First"),
+            TextItemDto(second.id, section.id, "Second"),
         )
         verify(currentSectionService).getCurrentSection(USER_ID)
         verify(itemRepository).findAllBySectionIdAndContentType(section.id, ContentType.TEXT)
@@ -64,7 +64,7 @@ class ItemServiceImplTest {
             .thenReturn(listOf(article))
 
         assertThat(service.findAllByContentType(ContentType.ARTICLE, USER_ID)).containsExactly(
-            ItemTextContentTypeDto(article.id, section.id, "Article", "photo-id"),
+            TextItemDto(article.id, section.id, "Article", "photo-id"),
         )
     }
 

@@ -10,8 +10,8 @@ import org.mockito.Mockito.verifyNoInteractions
 import org.mockito.Mockito.verifyNoMoreInteractions
 import org.mockito.Mockito.`when`
 import ru.yanin.stashbox.domain.item.ContentType
-import ru.yanin.stashbox.dto.ItemTextContentTypeDto
 import ru.yanin.stashbox.dto.ItemsByContentTypeResponse
+import ru.yanin.stashbox.dto.TextItemDto
 import ru.yanin.stashbox.service.item.ItemService
 import java.util.UUID
 
@@ -41,8 +41,8 @@ class TextContentTypeStrategyTest {
     @Test
     fun `returns items from service without error or media message`() {
         val items = listOf(
-            ItemTextContentTypeDto(UUID.randomUUID(), UUID.randomUUID(), "First"),
-            ItemTextContentTypeDto(UUID.randomUUID(), UUID.randomUUID(), "Second"),
+            TextItemDto(UUID.randomUUID(), UUID.randomUUID(), "First"),
+            TextItemDto(UUID.randomUUID(), UUID.randomUUID(), "Second"),
         )
         `when`(itemService.findAllByContentType(ContentType.TEXT, USER_ID)).thenReturn(items)
 
