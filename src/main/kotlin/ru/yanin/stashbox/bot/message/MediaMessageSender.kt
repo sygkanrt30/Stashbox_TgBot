@@ -8,6 +8,7 @@ import org.telegram.telegrambots.meta.api.methods.send.SendVideo
 import org.telegram.telegrambots.meta.api.methods.send.SendVideoNote
 import org.telegram.telegrambots.meta.api.methods.send.SendVoice
 import org.telegram.telegrambots.meta.api.objects.InputFile
+import org.telegram.telegrambots.meta.api.objects.message.Message
 import org.telegram.telegrambots.meta.generics.TelegramClient
 import ru.yanin.stashbox.bot.config.telegram.TelegramMediaLimits
 import ru.yanin.stashbox.bot.message.utils.MessageFactory
@@ -20,9 +21,9 @@ class MediaMessageSender(
     private val messageFactory: MessageFactory,
     private val limits: TelegramMediaLimits,
 ) {
-    fun send(chatId: String, item: MediaAttachmentDto, caption: String? = null) {
+    fun send(chatId: String, item: MediaAttachmentDto, caption: String? = null): Message {
         val file = InputFile(item.telegramFileId)
-        when (item.mediaType) {
+        return when (item.mediaType) {
             MediaType.PHOTO -> telegramClient.execute(
                 SendPhoto.builder().chatId(chatId).photo(file).caption(caption).build(),
             )
@@ -44,9 +45,8 @@ class MediaMessageSender(
         }
     }
 
-    fun sendText(chatId: String, text: String) {
-        textChunks(text).forEach { telegramClient.execute(messageFactory.createTextItemMessage(chatId, it)) }
-    }
+    fun sendText(chatId: String, text: String): List<Message> =
+        textChunks(text).map { telegramClient.execute(messageFactory.createTextItemMessage(chatId, it)) as Message }.toList()
 
     private fun textChunks(text: String): Sequence<String> = sequence {
         var start = 0

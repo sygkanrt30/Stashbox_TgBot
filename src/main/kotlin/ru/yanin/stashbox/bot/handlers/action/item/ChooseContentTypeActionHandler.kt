@@ -5,6 +5,7 @@ import org.springframework.stereotype.Component
 import org.telegram.telegrambots.meta.api.methods.AnswerCallbackQuery
 import org.telegram.telegrambots.meta.api.methods.botapimethods.BotApiMethod
 import org.telegram.telegrambots.meta.api.objects.Update
+import org.telegram.telegrambots.meta.api.objects.message.Message
 import org.telegram.telegrambots.meta.generics.TelegramClient
 import ru.yanin.stashbox.bot.config.telegram.TelegramCallbackPrefixes
 import ru.yanin.stashbox.bot.config.telegram.TelegramMediaLimits
@@ -13,6 +14,7 @@ import ru.yanin.stashbox.bot.message.MessageText
 import ru.yanin.stashbox.bot.message.utils.MessageFactory
 import ru.yanin.stashbox.domain.item.ContentType
 import ru.yanin.stashbox.dto.ItemsByContentTypeResponse
+import ru.yanin.stashbox.service.item.TelegramItemMessageService
 import ru.yanin.stashbox.service.item.type.ActionWithContentTypeResolver
 import ru.yanin.stashbox.service.state.StateService
 
@@ -24,6 +26,7 @@ class ChooseContentTypeActionHandler(
     private val stateService: StateService,
     private val prefixes: TelegramCallbackPrefixes,
     private val mediaLimits: TelegramMediaLimits,
+    private val itemMessageService: TelegramItemMessageService,
 ) : TelegramUpdateHandler {
     companion object {
         private val log = LoggerFactory.getLogger(ChooseContentTypeActionHandler::class.java)
@@ -75,12 +78,15 @@ class ChooseContentTypeActionHandler(
         itemsByContentTypeAnswer.items.forEach { item ->
             if (itemsByContentTypeAnswer.isArticle && item.telegramFileId.isNotBlank()) {
                 val caption = item.text.takeIf { it.length <= mediaLimits.captionLimit }.orEmpty()
-                telegramClient.execute(messageFactory.createArticleMessage(chatId, caption, item.telegramFileId))
+                val sent = telegramClient.execute(messageFactory.createArticleMessage(chatId, caption, item.telegramFileId))
+                itemMessageService.create(chatId.toLong(), sent.messageId, item.id)
                 if (item.text.length > mediaLimits.captionLimit) {
-                    telegramClient.execute(messageFactory.createTextItemMessage(chatId, item.text))
+                    val text = telegramClient.execute(messageFactory.createTextItemMessage(chatId, item.text)) as Message
+                    itemMessageService.create(chatId.toLong(), text.messageId, item.id)
                 }
             } else {
-                telegramClient.execute(messageFactory.createTextItemMessage(chatId, item.text))
+                val sent = telegramClient.execute(messageFactory.createTextItemMessage(chatId, item.text)) as Message
+                itemMessageService.create(chatId.toLong(), sent.messageId, item.id)
             }
         }
     }
