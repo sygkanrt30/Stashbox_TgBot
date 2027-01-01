@@ -12,12 +12,14 @@ import ru.yanin.stashbox.bot.config.telegram.TelegramMediaLimits
 import ru.yanin.stashbox.domain.item.MediaType
 import ru.yanin.stashbox.dto.MediaAttachmentDto
 import ru.yanin.stashbox.dto.MediaItemDto
+import ru.yanin.stashbox.service.item.TelegramItemMessageService
 
 @Component
 class MediaItemSender(
     private val telegramClient: TelegramClient,
     private val mediaSender: MediaMessageSender,
     private val limits: TelegramMediaLimits,
+    private val itemMessageService: TelegramItemMessageService,
 ) {
     fun send(chatId: String, item: MediaItemDto) {
         val attachments = item.attachments
@@ -36,15 +38,21 @@ class MediaItemSender(
             val group = attachments.subList(start, end)
             val groupCaption = caption.takeIf { start == 0 }
             if (group.size == 1) {
-                mediaSender.send(chatId, group.single(), groupCaption)
+                val sent = mediaSender.send(chatId, group.single(), groupCaption)
+                itemMessageService.create(chatId.toLong(), sent.messageId, item.id)
             } else {
                 val media = group.map(::toInputMedia)
                 media.first().caption = groupCaption
-                telegramClient.execute(SendMediaGroup.builder().chatId(chatId).medias(media).build())
+                val sent = telegramClient.execute(SendMediaGroup.builder().chatId(chatId).medias(media).build())
+                sent.forEach { itemMessageService.create(chatId.toLong(), it.messageId, item.id) }
             }
             start = end
         }
-        if (text != null && caption == null) mediaSender.sendText(chatId, text)
+        if (text != null && caption == null) {
+            mediaSender.sendText(chatId, text).forEach {
+                itemMessageService.create(chatId.toLong(), it.messageId, item.id)
+            }
+        }
     }
 
     private fun canExtendGroup(attachments: List<MediaAttachmentDto>, family: Family?, start: Int, end: Int): Boolean =

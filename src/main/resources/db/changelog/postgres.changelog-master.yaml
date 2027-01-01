@@ -17,3 +17,5 @@ databaseChangeLog:
       file: db/changelog/changes/008-create-item-attachment.sql
   - include:
       file: db/changelog/changes/009-unique-telegram-file-unique-id.sql
+  - include:
+      file: db/changelog/changes/010-create-telegram-item-message.sql

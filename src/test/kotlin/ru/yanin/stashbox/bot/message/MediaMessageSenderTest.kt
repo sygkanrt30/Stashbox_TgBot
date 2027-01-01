@@ -1,9 +1,12 @@
 package ru.yanin.stashbox.bot.message
 
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.mockito.ArgumentCaptor
+import org.mockito.ArgumentMatchers.any
+import org.mockito.Mockito.doReturn
 import org.mockito.Mockito.inOrder
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.verify
@@ -15,6 +18,7 @@ import org.telegram.telegrambots.meta.api.methods.send.SendPhoto
 import org.telegram.telegrambots.meta.api.methods.send.SendVideo
 import org.telegram.telegrambots.meta.api.methods.send.SendVideoNote
 import org.telegram.telegrambots.meta.api.methods.send.SendVoice
+import org.telegram.telegrambots.meta.api.objects.message.Message
 import org.telegram.telegrambots.meta.generics.TelegramClient
 import ru.yanin.stashbox.bot.config.telegram.TelegramMediaLimits
 import ru.yanin.stashbox.bot.message.utils.MessageFactory
@@ -26,6 +30,17 @@ class MediaMessageSenderTest {
     private val client = mock(TelegramClient::class.java)
     private val factory = mock(MessageFactory::class.java)
     private val sender = MediaMessageSender(client, factory, TelegramMediaLimits(1024, 10, 4096))
+
+    @BeforeEach
+    fun stubSentMedia() {
+        val sent = mock(Message::class.java)
+        doReturn(sent).`when`(client).execute(any(SendPhoto::class.java))
+        doReturn(sent).`when`(client).execute(any(SendVideo::class.java))
+        doReturn(sent).`when`(client).execute(any(SendVoice::class.java))
+        doReturn(sent).`when`(client).execute(any(SendAudio::class.java))
+        doReturn(sent).`when`(client).execute(any(SendDocument::class.java))
+        doReturn(sent).`when`(client).execute(any(SendVideoNote::class.java))
+    }
 
     @Test
     fun `sends each media type using its telegram method`() {
@@ -54,6 +69,7 @@ class MediaMessageSenderTest {
     fun `sends text separately`() {
         val message = SendMessage.builder().chatId("123").text("Caption").build()
         `when`(factory.createTextItemMessage("123", "Caption")).thenReturn(message)
+        doReturn(mock(Message::class.java)).`when`(client).execute(message)
 
         sender.send("123", MediaAttachmentDto(MediaType.VIDEO_NOTE, "file-id"))
         sender.sendText("123", "Caption")
@@ -71,6 +87,8 @@ class MediaMessageSenderTest {
         val secondMessage = SendMessage.builder().chatId("123").text(second).build()
         `when`(factory.createTextItemMessage("123", first)).thenReturn(firstMessage)
         `when`(factory.createTextItemMessage("123", second)).thenReturn(secondMessage)
+        doReturn(mock(Message::class.java)).`when`(client).execute(firstMessage)
+        doReturn(mock(Message::class.java)).`when`(client).execute(secondMessage)
 
         sender.sendText("123", first + second)
 

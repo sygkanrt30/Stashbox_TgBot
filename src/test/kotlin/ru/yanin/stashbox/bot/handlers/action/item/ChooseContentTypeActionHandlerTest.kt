@@ -6,6 +6,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.mockito.ArgumentMatchers.argThat
+import org.mockito.Mockito.doReturn
 import org.mockito.Mockito.inOrder
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.verify
@@ -29,6 +30,7 @@ import ru.yanin.stashbox.bot.message.utils.MessageFactory
 import ru.yanin.stashbox.domain.item.ContentType
 import ru.yanin.stashbox.dto.ItemsByContentTypeResponse
 import ru.yanin.stashbox.dto.TextItemDto
+import ru.yanin.stashbox.service.item.TelegramItemMessageService
 import ru.yanin.stashbox.service.item.type.ActionWithContentTypeResolver
 import ru.yanin.stashbox.service.state.StateService
 import java.util.UUID
@@ -40,6 +42,7 @@ class ChooseContentTypeActionHandlerTest {
     private lateinit var resolver: ActionWithContentTypeResolver
     private lateinit var handler: ChooseContentTypeActionHandler
     private lateinit var stateService: StateService
+    private lateinit var itemMessageService: TelegramItemMessageService
 
     @BeforeEach
     fun setUp() {
@@ -47,6 +50,7 @@ class ChooseContentTypeActionHandlerTest {
         telegramClient = mock(TelegramClient::class.java)
         resolver = mock(ActionWithContentTypeResolver::class.java)
         stateService = mock(StateService::class.java)
+        itemMessageService = mock(TelegramItemMessageService::class.java)
         handler = ChooseContentTypeActionHandler(
             messageFactory,
             telegramClient,
@@ -54,6 +58,7 @@ class ChooseContentTypeActionHandlerTest {
             stateService,
             TelegramCallbackPrefixes("contentType:", "mediaType:", "section:"),
             TelegramMediaLimits(1024, 10, 4096),
+            itemMessageService,
         )
     }
 
@@ -127,6 +132,8 @@ class ChooseContentTypeActionHandlerTest {
         val first = message("First")
         val second = message("Second")
         val total = message("Total quantity 2")
+        doReturn(sentMessage(101)).`when`(telegramClient).execute(first)
+        doReturn(sentMessage(102)).`when`(telegramClient).execute(second)
         `when`(resolver.resolve(ContentType.TEXT, USER_ID))
             .thenReturn(ItemsByContentTypeResponse(items = items))
         `when`(messageFactory.createTextItemMessage(CHAT_ID, "First")).thenReturn(first)
@@ -143,6 +150,8 @@ class ChooseContentTypeActionHandlerTest {
         val order = inOrder(telegramClient)
         order.verify(telegramClient).execute(first)
         order.verify(telegramClient).execute(second)
+        verify(itemMessageService).create(123L, 101, items[0].id)
+        verify(itemMessageService).create(123L, 102, items[1].id)
         verifyAcknowledged()
         verifyNoMoreInteractions(resolver, messageFactory, telegramClient)
     }
@@ -151,6 +160,7 @@ class ChooseContentTypeActionHandlerTest {
     fun `handle sends article photo with caption`() {
         val article = item("Article").copy(telegramFileId = "photo-id")
         val photo = SendPhoto.builder().chatId(CHAT_ID).photo(InputFile("photo-id")).caption("Article").build()
+        doReturn(sentMessage(103)).`when`(telegramClient).execute(photo)
         `when`(resolver.resolve(ContentType.ARTICLE, USER_ID))
             .thenReturn(ItemsByContentTypeResponse(isArticle = true, items = listOf(article)))
         `when`(messageFactory.createArticleMessage(CHAT_ID, "Article", "photo-id")).thenReturn(photo)
@@ -158,6 +168,7 @@ class ChooseContentTypeActionHandlerTest {
         handler.handle(createUpdate("contentType:ARTICLE"))
 
         verify(telegramClient).execute(photo)
+        verify(itemMessageService).create(123L, 103, article.id)
         verify(messageFactory).createArticleMessage(CHAT_ID, "Article", "photo-id")
     }
 
@@ -167,6 +178,8 @@ class ChooseContentTypeActionHandlerTest {
         val article = item(text).copy(telegramFileId = "photo-id")
         val photo = SendPhoto.builder().chatId(CHAT_ID).photo(InputFile("photo-id")).build()
         val textMessage = message(text)
+        doReturn(sentMessage(104)).`when`(telegramClient).execute(photo)
+        doReturn(sentMessage(105)).`when`(telegramClient).execute(textMessage)
         `when`(resolver.resolve(ContentType.ARTICLE, USER_ID))
             .thenReturn(ItemsByContentTypeResponse(isArticle = true, items = listOf(article)))
         `when`(messageFactory.createArticleMessage(CHAT_ID, "", "photo-id")).thenReturn(photo)
@@ -177,6 +190,8 @@ class ChooseContentTypeActionHandlerTest {
         val order = inOrder(telegramClient)
         order.verify(telegramClient).execute(photo)
         order.verify(telegramClient).execute(textMessage)
+        verify(itemMessageService).create(123L, 104, article.id)
+        verify(itemMessageService).create(123L, 105, article.id)
     }
 
     @Test
@@ -213,6 +228,10 @@ class ChooseContentTypeActionHandlerTest {
     }
 
     private fun message(text: String): BotApiMethod<*> = SendMessage.builder().chatId(CHAT_ID).text(text).build()
+
+    private fun sentMessage(id: Int): Message = mock(Message::class.java).also {
+        `when`(it.messageId).thenReturn(id)
+    }
 
     private companion object {
         const val USER_ID = 42L
