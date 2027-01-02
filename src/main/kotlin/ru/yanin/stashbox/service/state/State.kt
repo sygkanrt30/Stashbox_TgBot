@@ -11,4 +11,5 @@ enum class State(
 
     ADD_ITEM(false, true),
     GET_ITEMS_BY_TYPE(false, true),
+    DELETE_ITEM(false, true),
 }
