@@ -2,6 +2,7 @@ package ru.yanin.stashbox.repository.item
 
 import org.springframework.data.jpa.repository.EntityGraph
 import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.query.Param
 import org.springframework.stereotype.Repository
@@ -39,4 +40,10 @@ interface ItemRepository : JpaRepository<Item, UUID> {
         @Param("section_id") sectionId: UUID,
         contentType: ContentType,
     ): List<Item>
+
+    @Modifying
+    @Query("delete from Item i where i.id = :id")
+    fun deleteItemById(
+        @Param("id") id: UUID,
+    ): Int
 }

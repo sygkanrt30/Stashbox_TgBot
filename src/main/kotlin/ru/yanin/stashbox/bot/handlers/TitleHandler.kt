@@ -14,6 +14,7 @@ import ru.yanin.stashbox.service.action.title.TitleActionService
 @Component
 class TitleHandler(
     @Value($$"${validation.title.lenght.max}") private val titleMaxLength: Int,
+    @Value($$"${request.mapping.choose-item.char}") private val dot: String,
     private val titleActionService: TitleActionService,
     private val telegramClient: TelegramClient,
     private val messageFactory: MessageFactory,
@@ -21,7 +22,7 @@ class TitleHandler(
     override fun canHandle(update: Update): Boolean {
         if (update.hasMessage() && update.message.hasText()) {
             val text = update.message.text.trim()
-            if (text.length <= titleMaxLength && text !in Action.entries.map { it.txt }) {
+            if (text.length <= titleMaxLength && text !in Action.entries.map { it.txt } && text != dot) {
                 return true
             }
         }

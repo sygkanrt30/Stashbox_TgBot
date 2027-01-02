@@ -12,8 +12,9 @@ import ru.yanin.stashbox.service.section.CurrentSectionService
 class ItemServiceImpl(
     private val itemRepository: ItemRepository,
     private val currentSectionService: CurrentSectionService,
+    private val itemMessageService: TelegramItemMessageService,
 ) : ItemService {
-    @Transactional
+    @Transactional(readOnly = true)
     override fun findAllByContentType(contentType: ContentType, userId: Long): List<TextItemDto> {
         val currentSection = currentSectionService.getCurrentSection(userId)
         return itemRepository.findAllBySectionIdAndContentType(
@@ -32,5 +33,15 @@ class ItemServiceImpl(
                 telegramFileId = photoId.orEmpty(),
             )
         }
+    }
+
+    @Transactional
+    override fun deleteItem(chatId: Long, messageId: Int): Boolean {
+        val itemMessage = itemMessageService.find(chatId, messageId)
+            ?: throw IllegalStateException("Relation with any itemId by chatId=$chatId, messageId=$messageId not found")
+        val itemId = itemMessage.itemId
+
+        val deletedCount = itemRepository.deleteItemById(itemId)
+        return deletedCount > 0
     }
 }
